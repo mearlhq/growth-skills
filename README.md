@@ -36,6 +36,7 @@ mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring
 | [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
 | [掘金](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` · `juejin-options` · `juejin-account` · `juejin-preview` · `juejin-review` | 热榜、作者文章表现、分类标签、账号核对、草稿预览和回读 |
 | [B 站](skills/growth-skills/references/bilibili.md) | `bilibili-video` | 单条视频的播放、点赞、投币、收藏、分享、评论和弹幕 |
+| [知乎](skills/growth-skills/references/zhihu.md) | `zhihu-answer` · `zhihu-comment` · `zhihu-review` · `zhihu-publish` · `zhihu-article` | 查看回答和文章数据、核对草稿，明确授权后发表评论或发布已审阅的文章 |
 | [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` | 公开主页粉丝数、获赞与收藏总数，发现页和主页笔记的点赞数 |
 | [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` | 本地生成预填文案链接，查询单帖浏览和互动，核验公开嵌入 |
 

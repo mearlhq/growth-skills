@@ -1,6 +1,6 @@
 ---
 name: growth-skills
-description: Promote products and analyze campaign results with Mearl. Plan channel-specific launches, prepare content and tagged links, compare engagement and conversion data across V2EX, LINUX DO, Juejin, Bilibili, Xiaohongshu and X. 适用于产品推广、渠道选题和文案、掘金草稿与发布、UTM 链接、B 站视频和小红书笔记数据、X 推文与社区反馈、推广增量和转化分析。掘金写入为实验功能。
+description: Promote products and analyze campaign results with Mearl. Plan channel-specific launches, prepare content and tagged links, compare engagement and conversion data across V2EX, LINUX DO, Juejin, Zhihu, Bilibili, Xiaohongshu and X. 适用于产品推广、渠道选题和文案、知乎回答数据与评论、掘金草稿与发布、UTM 链接、B 站视频和小红书笔记数据、X 推文与社区反馈、推广增量和转化分析。掘金写入为实验功能。
 ---
 
 # Growth Skills
@@ -18,6 +18,7 @@ Use `mearl growth` to help the user reach the right audience and evaluate what h
 | [LINUX DO](references/linux-do.md) | `linux-do-topic`, `linux-do-feed` | Topic totals, latest and hot discussions |
 | [掘金 / Juejin](references/juejin.md) | `juejin-hot`, `juejin-articles`, `juejin-options`, `juejin-account`, `juejin-preview`, `juejin-review` | Article performance, categories, tags, account checks and draft review |
 | [B 站 / Bilibili](references/bilibili.md) | `bilibili-video` | Video performance |
+| [知乎 / Zhihu](references/zhihu.md) | `zhihu-answer`, `zhihu-comment`, `zhihu-review`, `zhihu-publish`, `zhihu-article` | Check answers, saved drafts and article pages. Only publish a reviewed article or post a comment with explicit authorization |
 | [小红书 / Xiaohongshu](references/xiaohongshu.md) | `xiaohongshu-explore`, `xiaohongshu-profile` | Discovery notes, profile counters and visible note likes |
 | [X / Twitter](references/twitter.md) | `twitter-compose`, `twitter-stats`, `twitter-embed` | Local composer link, post counters and public embed availability |
 

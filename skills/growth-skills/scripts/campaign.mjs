@@ -32,7 +32,7 @@ export function link(input) {
 
 const counters = [
   'views', 'likes', 'comments', 'replies', 'posts', 'shares', 'reposts', 'quotes',
-  'bookmarks', 'favorites', 'coins', 'danmaku',
+  'bookmarks', 'favorites', 'coins', 'danmaku', 'upvotes',
 ];
 
 function count(value) {

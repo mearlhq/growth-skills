@@ -15,7 +15,7 @@ Use `<url> <source> <campaign> [medium] [content]`. Keep the campaign name consi
 
 ## Measure changes in discussion
 
-For `mearl growth campaign-delta`, supply two snapshots of the same item ordered by time. Use one post result or a single item from the Juejin article list. Record observation times alongside the snapshots. A post's creation time is not the observation time.
+For `mearl growth campaign-delta`, supply two snapshots of the same item ordered by time. Use one post result or a single item from the Juejin article list. Record observation times alongside the snapshots. A post's creation time is not the observation time. For Zhihu, compare upvotes, favorites and comments on the same answer. Comment counts include your own contribution.
 
 ```bash
 mearl growth --payload '{"command":"campaign-delta","input":{"before":{"url":"https://www.v2ex.com/t/1","id":1,"replies":8},"after":{"url":"https://www.v2ex.com/t/1","id":1,"replies":13}}}'

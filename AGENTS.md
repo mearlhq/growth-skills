@@ -22,3 +22,7 @@ When using Growth Skills for promotion, address problems and missing capabilitie
 - Separate drafting from publishing. Verify the account and target before an authorized write, then check the result before retrying an uncertain operation. Never use public writes as a smoke test.
 - Run `node --test` from the root. For an integration change, also register the local directory and verify help and a real read through Mearl. Report any live paths that could not be checked.
 - Keep both READMEs aligned with verified commands. Distribute the single Skill through Mearl setup. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Commit and push
+
+After the applicable checks above pass, review the staged diff and run `git diff --cached --check`. Include only changes for the current task, even when a file also contains unrelated edits. Unless the user requests otherwise, automatically commit and push the verified changes to the current branch's upstream without asking for confirmation. Verify the remote commit and report its hash. If a check or push fails, resolve it where possible and report any remaining blocker. Never force-push.

@@ -6,6 +6,7 @@ import * as linuxDo from './linux-do.mjs';
 import * as twitter from './twitter.mjs';
 import * as v2ex from './v2ex.mjs';
 import * as xiaohongshu from './xiaohongshu.mjs';
+import * as zhihu from './zhihu.mjs';
 
 export const name = 'growth';
 export const description = 'Promote products and measure campaign results across platforms';
@@ -31,6 +32,12 @@ export default function register(app) {
   app.command('juejin-publish <account> <draftId> <revision>', input => editor.publish(app, input), 'Experimental public write: submit one reviewed draft for publication');
 
   app.command('bilibili-video <video>', input => bilibili.video(app, input), 'Read video stats by BV ID or URL');
+
+  app.command('zhihu-answer <tabId>', input => zhihu.answer(app, input), 'Inspect the open Zhihu answer, counters and current account');
+  app.command('zhihu-comment', input => zhihu.comment(app, input), 'Public write: post one reviewed comment on the inspected Zhihu answer (JSON input)');
+  app.command('zhihu-review <tabId>', input => zhihu.review(app, input), 'Inspect a saved Zhihu article draft and its publication settings');
+  app.command('zhihu-publish', input => zhihu.publish(app, input), 'Public write: submit one reviewed Zhihu draft in its current editor (JSON input)');
+  app.command('zhihu-article <tabId>', input => zhihu.article(app, input), 'Check the open article after publication without posting again');
 
   app.command('xiaohongshu-explore', input => xiaohongshu.explore(app, input), 'Read public discovery notes');
   app.command('xiaohongshu-profile <profile>', input => xiaohongshu.profile(app, input), 'Read a profile using the browser session');
