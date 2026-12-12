@@ -8,30 +8,28 @@ Track community feedback after a product launch with your AI agent. Growth Skill
 
 ## Quick start
 
-Connect a browser using the [Mearl installation guide](https://mearlhq.github.io/mearl/en/installation.html). If Mearl is already connected, install the [V2EX Skill](skills/v2ex/SKILL.md).
+Connect a browser using the [Mearl installation guide](https://mearlhq.github.io/mearl/en/installation.html). This example installs V2EX and checks its Create node. To install another platform, use its Skill name from the table after `--skill`.
 
 ```bash
 npx @mearl/setup plugin install mearlhq/growth-skills --skill v2ex --yes
 mearl v2ex node create
 ```
 
-Try the prompt above in a compatible agent, or pass a post URL to check its reply count.
-
-```bash
-mearl v2ex topic 'https://www.v2ex.com/t/1'
-```
-
 ## Available Skills
 
-| Platform | Command | Result |
+| Platform | Skill | What you can check |
 | --- | --- | --- |
-| [V2EX](skills/v2ex/SKILL.md) | `mearl v2ex topic <topic>` | Title, node, publication date, reply count and link for a topic ID or URL |
-| V2EX | `mearl v2ex node <node>` | One batch of public topics in API order for a node name |
+| [V2EX](skills/v2ex/SKILL.md) | `v2ex` | Topic reply counts and recent topics in a node |
+| [LINUX DO](skills/linux-do/SKILL.md) | `linux-do` | Topic views, likes and post totals, latest and hot feeds |
+| [Juejin](skills/juejin/SKILL.md) | `juejin` | Views, likes, comments and favorites for trending articles or an author's posts |
+| [Bilibili](skills/bilibili/SKILL.md) | `bilibili` | Video views, likes, coins, favorites, shares, comments and danmaku |
+| [Xiaohongshu](skills/xiaohongshu/SKILL.md) | `xiaohongshu` | Public followers, combined likes and saves, and note likes on discovery and profile pages |
+| [X / Twitter](skills/twitter/SKILL.md) | `twitter` | Post views, likes, replies, reposts, quotes, bookmarks and public embed availability |
 
-Both commands use Mearl to query the [V2EX public API](https://www.v2ex.com/p/7v9TEc53) without cookies or a V2EX login. They return JSON for filtering or inclusion in your own reports. Results may be cached. Node comparisons cover only the returned sample. All current commands are read-only.
+Select a platform for command details and coverage, or run `mearl <skill> --help`. All commands use Mearl to send read-only HTTP requests and return JSON. Only Xiaohongshu profile lookups use the connected browser's signed-in session. X post statistics and Xiaohongshu data rely on embedded page data and may break when the page format changes.
 
 ## Add a platform
 
 [Suggest a workflow](https://github.com/mearlhq/growth-skills/issues/new) with the platform, action and expected result. Leave out credentials and private content.
 
-See the [contributing guide](CONTRIBUTING.md) and [V2EX implementation](skills/v2ex/scripts/main.mjs). Licensed under [Apache-2.0](LICENSE).
+See the [contributing guide](CONTRIBUTING.md). We consulted [PaneRelay Sites](https://github.com/F-loat/panerelay/tree/main/packages/sites) and [OpenCLI](https://github.com/jackwener/OpenCLI/tree/main/clis) for platform integrations. Licensed under [Apache-2.0](LICENSE).

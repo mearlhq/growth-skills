@@ -8,30 +8,28 @@
 
 ## 快速开始
 
-先按 [Mearl 安装指南](https://mearlhq.github.io/mearl/installation.html) 连接浏览器。已有 Mearl 的用户可以直接安装 [V2EX Skill](skills/v2ex/SKILL.md)。
+先按 [Mearl 安装指南](https://mearlhq.github.io/mearl/installation.html) 连接浏览器。以下示例安装 V2EX 并查询「分享创造」节点。安装其他平台时，将 `--skill` 后的名称换成表中的 Skill 名。
 
 ```bash
 npx @mearl/setup plugin install mearlhq/growth-skills --skill v2ex --yes
 mearl v2ex node create
 ```
 
-安装后，在支持 Skills 的 Agent 中使用上面的提示词，或传入一篇帖子的链接查看回复数。
-
-```bash
-mearl v2ex topic 'https://www.v2ex.com/t/1'
-```
-
 ## 已支持的平台
 
-| 平台 | 操作 | 返回数据 |
+| 平台 | Skill | 可查询的数据 |
 | --- | --- | --- |
-| [V2EX](skills/v2ex/SKILL.md) | `mearl v2ex topic <topic>` | 用帖子 ID 或链接查询标题、节点、发布时间、回复数和原帖链接 |
-| V2EX | `mearl v2ex node <node>` | 用节点名查询一批公开主题，保留接口顺序 |
+| [V2EX](skills/v2ex/SKILL.md) | `v2ex` | 单帖回复数、节点近期主题 |
+| [LINUX DO](skills/linux-do/SKILL.md) | `linux-do` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
+| [掘金](skills/juejin/SKILL.md) | `juejin` | 热榜与作者文章的阅读、点赞、评论和收藏 |
+| [B 站](skills/bilibili/SKILL.md) | `bilibili` | 单条视频的播放、点赞、投币、收藏、分享、评论和弹幕 |
+| [小红书](skills/xiaohongshu/SKILL.md) | `xiaohongshu` | 公开主页粉丝数、获赞与收藏总数，发现页和主页笔记的点赞数 |
+| [X / Twitter](skills/twitter/SKILL.md) | `twitter` | 单帖浏览、点赞、回复、转发、引用和收藏，公开嵌入链接核验 |
 
-这两条命令都通过 Mearl 直接读取 [V2EX 公开接口](https://www.v2ex.com/p/7v9TEc53)，不携带 Cookie，无需登录 V2EX。结果为 JSON，方便继续筛选或存入自己的日报。接口可能有缓存，节点结果只代表当前返回的样本。当前版本仅支持读取。
+点击平台名查看命令和数据范围，或运行 `mearl <skill> --help`。所有命令都通过 Mearl 发送只读 HTTP 请求，返回 JSON。只有小红书主页查询使用浏览器登录态。X 帖子统计和小红书数据来自网页内嵌数据，页面结构变化可能影响读取。
 
 ## 接入更多平台
 
 有想接入的发布渠道或统计需求？[提交一个场景](https://github.com/mearlhq/growth-skills/issues/new)，说明平台、要完成的操作和希望拿到的结果。请勿附带账号凭据或私有内容。
 
-开发者可以参考[贡献指南](CONTRIBUTING.md)和 [V2EX 实现](skills/v2ex/scripts/main.mjs)。代码采用 [Apache-2.0](LICENSE) 许可证。
+欢迎阅读[贡献指南](CONTRIBUTING.md)。平台接入参考了 [PaneRelay Sites](https://github.com/F-loat/panerelay/tree/main/packages/sites) 和 [OpenCLI](https://github.com/jackwener/OpenCLI/tree/main/clis)。本项目采用 [Apache-2.0](LICENSE) 许可证。

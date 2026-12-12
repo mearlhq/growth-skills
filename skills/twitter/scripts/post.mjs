@@ -1,0 +1,69 @@
+function postId(input) {
+  const value = input.post;
+  if (Object.keys(input).length === 1 && typeof value === 'string') {
+    const link = /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:\w+|i\/web)\/status\/([1-9]\d*)\/?(?:[?#].*)?$/.exec(value);
+    if (link) return link[1];
+    if (/^[1-9]\d*$/.test(value)) return value;
+  }
+  throw new Error('Expected an X post ID as a string or a status link.');
+}
+
+async function read(app, options) {
+  const { status, body } = await app.invoke('send_request', {
+    method: 'GET', withCookies: false, ...options,
+  });
+  if (status === 429) throw new Error('X rate limit reached. Try again later.');
+  if (status !== 200) throw new Error('X post request failed (HTTP ' + status + ').');
+  return body;
+}
+
+export async function embed(app, input) {
+  const id = postId(input);
+  const data = await read(app, {
+    url: 'https://publish.twitter.com/oembed', responseType: 'auto',
+    params: { url: 'https://twitter.com/i/status/' + id, omit_script: 'true', hide_thread: 'true' },
+  });
+  const link = /^https:\/\/(?:x|twitter)\.com\/(\w+)\/status\/(\d+)$/.exec(data?.url);
+  if (link?.[2] !== id || data.type !== 'rich' || typeof data.html !== 'string' || !data.html.includes('<blockquote')) {
+    throw new Error('X did not return a matching public embed.');
+  }
+  return { id, url: data.url, author: link[1], embeddable: true };
+}
+
+// X embeds the focal post as a JSON string in the public HTML stream.
+// Decode data only. Timeline entries can contain unrelated posts and quotes.
+function focalPost(html) {
+  if (typeof html !== 'string') throw new Error('Expected an X post page.');
+  for (const match of html.matchAll(/value:("(?:[^"\\]|\\.)*")/g)) {
+    if (!match[1].includes('tweet_result_by_rest_id')) continue;
+    try {
+      const data = JSON.parse(JSON.parse(match[1])).data;
+      if (data?.tweet_result_by_rest_id) return data.tweet_result_by_rest_id.result;
+    } catch {
+      // Other stream records need not contain JSON.
+    }
+  }
+  throw new Error('Public X post data unavailable or page format changed.');
+}
+
+function count(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+export async function stats(app, input) {
+  const id = postId(input);
+  const url = 'https://x.com/i/status/' + id;
+  const post = focalPost(await read(app, { url, responseType: 'text' }));
+  if (post?.__typename !== 'Tweet' || post.rest_id !== id || !post.counts) {
+    throw new Error('Unavailable or mismatched X post.');
+  }
+  const { favorite_count, reply_count, retweet_count, quote_count, bookmark_count } = post.counts;
+  const views = post.views?.count;
+  const metrics = {
+    likes: count(favorite_count), replies: count(reply_count), reposts: count(retweet_count),
+    quotes: count(quote_count), bookmarks: count(bookmark_count),
+    views: typeof views === 'string' && /^\d+$/.test(views) ? count(Number(views)) : null,
+  };
+  if (Object.values(metrics).every(value => value === null)) throw new Error('No X post metrics available.');
+  return { id, url, ...metrics };
+}
