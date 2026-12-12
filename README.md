@@ -2,31 +2,37 @@
 
 [简体中文](README.md) · [English](README.en.md) · [Mearl](https://github.com/mearlhq/mearl)
 
-让 AI Agent 帮你跟踪产品发布后的社区反馈。Growth Skills 是 [Mearl](https://mearlhq.github.io/mearl/) 生态中的独立产品，每个平台一个 Skill，可以按需安装，也可以直接在终端运行。
+[Growth Skills](skills/growth-skills/SKILL.md) 是 [Mearl](https://mearlhq.github.io/mearl/) 生态中的产品推广 Skill。安装一次，AI Agent 和终端就能查询所有支持平台的社区反馈。
 
-> 看一下 V2EX「分享创造」最近这批帖子。按回复数列出前三篇，附上发布时间和原帖链接，告诉我这次比较了多少篇。
+> 看看 V2EX「分享创造」和掘金热榜最近有什么开发者工具。分别列出讨论最活跃的三篇，附上回复或评论数和原文链接。
 
 ## 快速开始
 
-先按 [Mearl 安装指南](https://mearlhq.github.io/mearl/installation.html) 连接浏览器。以下示例安装 V2EX 并查询「分享创造」节点。安装其他平台时，将 `--skill` 后的名称换成表中的 Skill 名。
+按 [Mearl 安装指南](https://mearlhq.github.io/mearl/installation.html) 连接浏览器，然后安装 Growth Skills。
 
 ```bash
-npx @mearl/setup plugin install mearlhq/growth-skills --skill v2ex --yes
-mearl v2ex node create
+npx @mearl/setup plugin install mearlhq/growth-skills --yes
+```
+
+在支持 Skills 的 Agent 中使用上面的提示词，或在终端运行以下命令。
+
+```bash
+mearl growth v2ex-node create
+mearl growth juejin-hot
 ```
 
 ## 已支持的平台
 
-| 平台 | Skill | 可查询的数据 |
+| 平台 | 子命令 | 可查询的数据 |
 | --- | --- | --- |
-| [V2EX](skills/v2ex/SKILL.md) | `v2ex` | 单帖回复数、节点近期主题 |
-| [LINUX DO](skills/linux-do/SKILL.md) | `linux-do` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
-| [掘金](skills/juejin/SKILL.md) | `juejin` | 热榜与作者文章的阅读、点赞、评论和收藏 |
-| [B 站](skills/bilibili/SKILL.md) | `bilibili` | 单条视频的播放、点赞、投币、收藏、分享、评论和弹幕 |
-| [小红书](skills/xiaohongshu/SKILL.md) | `xiaohongshu` | 公开主页粉丝数、获赞与收藏总数，发现页和主页笔记的点赞数 |
-| [X / Twitter](skills/twitter/SKILL.md) | `twitter` | 单帖浏览、点赞、回复、转发、引用和收藏，公开嵌入链接核验 |
+| [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | 单帖回复数、节点近期主题 |
+| [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
+| [掘金](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` | 热榜与作者文章的阅读、点赞、评论和收藏 |
+| [B 站](skills/growth-skills/references/bilibili.md) | `bilibili-video` | 单条视频的播放、点赞、投币、收藏、分享、评论和弹幕 |
+| [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` | 公开主页粉丝数、获赞与收藏总数，发现页和主页笔记的点赞数 |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-stats` · `twitter-embed` | 单帖浏览、点赞、回复、转发、引用和收藏，公开嵌入链接核验 |
 
-点击平台名查看命令和数据范围，或运行 `mearl <skill> --help`。所有命令都通过 Mearl 发送只读 HTTP 请求，返回 JSON。只有小红书主页查询使用浏览器登录态。X 帖子统计和小红书数据来自网页内嵌数据，页面结构变化可能影响读取。
+点击平台名查看命令和数据范围，或运行 `mearl growth --help`。所有命令都通过 Mearl 发送只读 HTTP 请求，返回 JSON。只有小红书主页查询使用浏览器登录态。X 帖子统计和小红书数据来自网页内嵌数据，页面结构变化可能影响读取。
 
 ## 接入更多平台
 

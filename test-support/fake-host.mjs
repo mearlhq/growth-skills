@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import register from '../skills/growth-skills/scripts/main.mjs';
 
-export function plugin(register, body, status = 200, withCookies = false) {
+export function plugin(body, status = 200, withCookies = false) {
   const commands = {};
   const calls = [];
   register({

@@ -1,0 +1,8 @@
+# X (Twitter)
+
+Pass the post ID as a string or use a full x.com or twitter.com status link. Only the numeric ID is used.
+
+- `mearl growth twitter-stats <post>` reads the focal post's embedded JSON from the public X page. It returns `id`, `url`, `likes`, `replies`, `reposts`, `quotes`, `bookmarks` and `views`. Missing counts are `null`, especially views on older posts. Avoid adding reposts and quotes into an assumed reach figure.
+- `mearl growth twitter-embed <post>` checks [X oEmbed](https://docs.x.com/x-for-websites/oembed-api). A matching response returns `embeddable`, the canonical link, post ID and author handle. This check says nothing about engagement.
+
+The stats command depends on the public page format. If X removes the embedded data or requires login, report unavailable metrics. Never substitute statistics from a reply or quoted post.

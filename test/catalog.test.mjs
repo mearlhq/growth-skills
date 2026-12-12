@@ -1,25 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { sep } from 'node:path';
+import register, { name } from '../skills/growth-skills/scripts/main.mjs';
 
-test('each installable Skill appears exactly once in both platform tables', async () => {
-  const root = new URL('../', import.meta.url);
-  const entries = await readdir(new URL('skills/', root), { withFileTypes: true });
-  const skills = entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
-  for (const file of ['README.md', 'README.en.md']) {
-    const text = await readFile(new URL(file, root), 'utf8');
+const root = new URL('../', import.meta.url);
+const skill = new URL('skills/growth-skills/', root);
+const read = url => readFile(url, 'utf8');
+
+test('one installable Skill and one Mearl entry cover all platforms', async () => {
+  const paths = await readdir(new URL('skills/', root), { recursive: true });
+  const files = paths.map(path => path.split(sep).join('/'));
+  assert.ok(!(await readdir(root)).includes('SKILL.md'));
+  assert.deepEqual(files.filter(file => file.endsWith('SKILL.md')), ['growth-skills/SKILL.md']);
+  assert.deepEqual(files.filter(file => /scripts\/main\.(mjs|py)$/.test(file)), ['growth-skills/scripts/main.mjs']);
+  assert.match(await read(new URL('SKILL.md', skill)), /^name: growth-skills$/m);
+  assert.equal(name, 'growth');
+});
+
+test('all commands are documented and each platform has one row in each index', async () => {
+  const commands = new Set();
+  register({
+    command(signature, handler) {
+      const [key] = signature.split(' ');
+      assert.equal(typeof handler, 'function');
+      assert.ok(!commands.has(key), 'duplicate command ' + key);
+      commands.add(key);
+    },
+  });
+  const references = (await readdir(new URL('references/', skill))).filter(file => file.endsWith('.md'));
+  const index = await read(new URL('SKILL.md', skill));
+  const readmes = await Promise.all(['README.md', 'README.en.md'].map(path => read(new URL(path, root))));
+  for (const text of [index, ...readmes]) {
     const rows = text.split('\n').filter(line => line.startsWith('| ['));
-    assert.equal(rows.length, skills.length);
-    for (const skill of skills) {
-      assert.equal(rows.filter(row => row.includes('](skills/' + skill + '/SKILL.md) | `' + skill + '` |')).length, 1);
+    assert.equal(rows.length, references.length);
+    for (const ref of references) {
+      assert.equal(rows.filter(row => row.includes('references/' + ref + ')')).length, 1, ref);
     }
   }
-  for (const skill of skills) {
-    const dir = new URL('skills/' + skill + '/', root);
-    const definition = await readFile(new URL('SKILL.md', dir), 'utf8');
-    assert.equal(definition.match(/^name: (.+)$/m)?.[1], skill);
-    const entry = await import(new URL('scripts/main.mjs', dir));
-    assert.equal(entry.name, skill);
-    assert.equal(typeof entry.default, 'function');
+  const documented = new Set();
+  for (const ref of references) {
+    const text = await read(new URL('references/' + ref, skill));
+    const examples = [...text.matchAll(/mearl growth ([a-z][a-z0-9-]*)/g)];
+    assert.ok(examples.length, 'no examples in ' + ref);
+    for (const [, command] of examples) {
+      assert.ok(command.startsWith(ref.slice(0, -3) + '-'), command);
+      for (const guide of [index, ...readmes]) {
+        assert.ok(guide.includes('`' + command + '`'), command);
+      }
+      documented.add(command);
+    }
   }
+  assert.deepEqual(documented, commands);
 });

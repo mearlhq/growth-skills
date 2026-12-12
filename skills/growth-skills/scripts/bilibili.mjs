@@ -1,6 +1,3 @@
-export const name = 'bilibili';
-export const description = 'Check the public performance of a Bilibili video';
-
 function parseVideo(input) {
   const value = input.video;
   if (Object.keys(input).length === 1 && typeof value === 'string') {
@@ -15,7 +12,7 @@ function count(value) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-async function video(app, input) {
+export async function video(app, input) {
   const bvid = parseVideo(input);
   const { status, body } = await app.invoke('send_request', {
     method: 'GET', url: 'https://api.bilibili.com/x/web-interface/view',
@@ -39,8 +36,4 @@ async function video(app, input) {
     bvid, title: data.title, url: 'https://www.bilibili.com/video/' + bvid,
     createdAt: new Date(data.pubdate * 1000).toISOString(), ...metrics,
   };
-}
-
-export default function register(app) {
-  app.command('video <video>', input => video(app, input), 'Read public video stats by BV ID or URL');
 }

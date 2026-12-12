@@ -2,16 +2,17 @@
 
 Start with one repeatable user task on one platform. Describe the input, the result a user can verify, and whether the action changes anything on the platform. A public read is a good first integration.
 
-## Build a Skill
+## Add a platform to Growth Skills
 
-Use [V2EX](skills/v2ex/) as a working example. Keep everything needed at runtime inside the platform directory so users can install just that Skill.
+All platforms ship together in [one Skill](skills/growth-skills/SKILL.md). Follow the [V2EX module](skills/growth-skills/scripts/v2ex.mjs) and [its reference](skills/growth-skills/references/v2ex.md). Use the existing plugin and keep every runtime dependency inside `skills/growth-skills/`.
 
 | File | Responsibility |
 | --- | --- |
-| `skills/<platform>/SKILL.md` | Match the directory name in frontmatter. Explain when to use the Skill, inputs, outputs, limits and recovery. |
-| `skills/<platform>/scripts/main.mjs` | Register commands with `app.command`. Keep imports and help offline. |
-| `skills/<platform>/scripts/*.mjs` | Validate inputs, invoke Mearl and return small JSON results. |
-| `test/<platform>.test.mjs` | Test the public commands with a fake Mearl host and fictional data. |
+| `skills/growth-skills/SKILL.md` | Add the platform and its commands to the index. Keep platform details in the linked reference. |
+| `skills/growth-skills/references/<platform>.md` | Show examples, accepted inputs, result fields, scope and login requirements. |
+| `skills/growth-skills/scripts/main.mjs` | Register `<platform>-<action>` with `app.command`. Keep imports and help offline. |
+| `skills/growth-skills/scripts/<platform>.mjs` | Validate inputs, invoke Mearl and return small JSON results. |
+| `test/<platform>.test.mjs` | Exercise the shared entry with a fake Mearl host and fictional data. |
 
 Prefer a verified API through `app.invoke('send_request', ...)`. Use fixed platform endpoints, validate identifiers and disable cookies for public reads. When a login is necessary, let Mearl use the intended browser session. Document any page steps the platform requires. Keep cookies, tokens, session captures and customer data out of issues, fixtures, errors and logs.
 
@@ -25,15 +26,15 @@ Run the offline tests with Node.js 20.18.0 or later. They require no package ins
 node --test
 ```
 
-With Mearl connected, register the directory you are developing. For example, from the repository root run
+With Mearl connected, register the shared Skill from the repository root and verify the command you changed. For example, to check V2EX run
 
 ```bash
-npx @mearl/setup plugin "$PWD/skills/v2ex"
-mearl v2ex --help
-mearl v2ex node create
-mearl v2ex --payload '{"command":"node","input":{"node":"create"}}'
+npx @mearl/setup plugin "$PWD/skills/growth-skills"
+mearl growth --help
+mearl growth v2ex-node create
+mearl growth --payload '{"command":"v2ex-node","input":{"node":"create"}}'
 ```
 
 Local registration points the plugin name at your checkout. Reinstall the published Skill to switch back. Check that both invocation styles return the same fields. Test invalid input, empty results, denied access, rate limits and unexpected responses without generating live errors.
 
-Keep [中文](README.md) and [English](README.en.md) usage in sync. In your pull request, include a reproducible command, what you verified against the platform and any untested paths.
+Keep one row per platform in the [Chinese](README.md) and [English](README.en.md) tables. In your pull request, include a reproducible command, what you verified against the platform and any untested paths.

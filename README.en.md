@@ -2,31 +2,37 @@
 
 [简体中文](README.md) · [English](README.en.md) · [Mearl](https://github.com/mearlhq/mearl)
 
-Track community feedback after a product launch with your AI agent. Growth Skills is a standalone project in the [Mearl ecosystem](https://mearlhq.github.io/mearl/en.html). Install one Skill per platform and use it from an agent or a terminal.
+[Growth Skills](skills/growth-skills/SKILL.md) is a [Mearl](https://mearlhq.github.io/mearl/en.html) Skill for tracking community feedback after a product launch. One installation gives your AI agent and terminal access to all supported platforms.
 
-> Look at the latest batch of posts in the V2EX Create node. Rank the top three by reply count, include the publication dates and original links, and tell me how many posts you compared.
+> Find developer tools in the V2EX Create node and Juejin's hot list. For each community, show the three most discussed posts with their reply or comment counts and original links.
 
 ## Quick start
 
-Connect a browser using the [Mearl installation guide](https://mearlhq.github.io/mearl/en/installation.html). This example installs V2EX and checks its Create node. To install another platform, use its Skill name from the table after `--skill`.
+Connect a browser using the [Mearl installation guide](https://mearlhq.github.io/mearl/en/installation.html), then install Growth Skills.
 
 ```bash
-npx @mearl/setup plugin install mearlhq/growth-skills --skill v2ex --yes
-mearl v2ex node create
+npx @mearl/setup plugin install mearlhq/growth-skills --yes
 ```
 
-## Available Skills
+Use the prompt above in a compatible agent or run these commands in a terminal.
 
-| Platform | Skill | What you can check |
+```bash
+mearl growth v2ex-node create
+mearl growth juejin-hot
+```
+
+## Supported platforms
+
+| Platform | Subcommands | What you can check |
 | --- | --- | --- |
-| [V2EX](skills/v2ex/SKILL.md) | `v2ex` | Topic reply counts and recent topics in a node |
-| [LINUX DO](skills/linux-do/SKILL.md) | `linux-do` | Topic views, likes and post totals, latest and hot feeds |
-| [Juejin](skills/juejin/SKILL.md) | `juejin` | Views, likes, comments and favorites for trending articles or an author's posts |
-| [Bilibili](skills/bilibili/SKILL.md) | `bilibili` | Video views, likes, coins, favorites, shares, comments and danmaku |
-| [Xiaohongshu](skills/xiaohongshu/SKILL.md) | `xiaohongshu` | Public followers, combined likes and saves, and note likes on discovery and profile pages |
-| [X / Twitter](skills/twitter/SKILL.md) | `twitter` | Post views, likes, replies, reposts, quotes, bookmarks and public embed availability |
+| [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | Topic reply counts and recent topics in a node |
+| [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | Topic views, likes and post totals, latest and hot feeds |
+| [Juejin](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` | Views, likes, comments and favorites for trending articles or an author's posts |
+| [Bilibili](skills/growth-skills/references/bilibili.md) | `bilibili-video` | Video views, likes, coins, favorites, shares, comments and danmaku |
+| [Xiaohongshu](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` | Public followers, combined likes and saves, and note likes on discovery and profile pages |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-stats` · `twitter-embed` | Post views, likes, replies, reposts, quotes, bookmarks and public embed availability |
 
-Select a platform for command details and coverage, or run `mearl <skill> --help`. All commands use Mearl to send read-only HTTP requests and return JSON. Only Xiaohongshu profile lookups use the connected browser's signed-in session. X post statistics and Xiaohongshu data rely on embedded page data and may break when the page format changes.
+Select a platform for command details and coverage, or run `mearl growth --help`. All commands use Mearl to send read-only HTTP requests and return JSON. Only Xiaohongshu profile lookups use the connected browser's signed-in session. X post statistics and Xiaohongshu data rely on embedded page data and may break when the page format changes.
 
 ## Add a platform
 
