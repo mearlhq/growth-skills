@@ -1,14 +1,20 @@
 import * as bilibili from './bilibili.mjs';
+import * as campaign from './campaign.mjs';
 import * as juejin from './juejin.mjs';
+import * as editor from './juejin-editor.mjs';
 import * as linuxDo from './linux-do.mjs';
 import * as twitter from './twitter.mjs';
 import * as v2ex from './v2ex.mjs';
 import * as xiaohongshu from './xiaohongshu.mjs';
 
 export const name = 'growth';
-export const description = 'Track community feedback and post engagement across platforms';
+export const description = 'Promote products and measure campaign results across platforms';
 
 export default function register(app) {
+  app.command('campaign-link <url> <source> <campaign> [medium] [content]', campaign.link, 'Build a tagged promotion link locally');
+  app.command('campaign-delta', campaign.delta, 'Compare two snapshots of one post locally (JSON input)');
+  app.command('campaign-report', campaign.report, 'Compare visits and conversions by channel locally (JSON input)');
+
   app.command('v2ex-topic <topic>', input => v2ex.readTopic(app, input), 'Read a topic by ID or URL');
   app.command('v2ex-node <node>', input => v2ex.readNode(app, input), 'List topics in a V2EX node');
 
@@ -17,12 +23,19 @@ export default function register(app) {
 
   app.command('juejin-hot [category]', input => juejin.hot(app, input), 'Read the overall or category hot list');
   app.command('juejin-articles <user> [cursor]', input => juejin.articles(app, input), 'List articles by author ID or URL');
+  app.command('juejin-options <keyword>', input => editor.options(app, input), 'Find article categories and matching tags');
+  app.command('juejin-account', input => editor.account(app, input), 'Check the signed-in author before writing');
+  app.command('juejin-preview', editor.preview, 'Validate a Markdown draft locally (JSON input)');
+  app.command('juejin-draft', input => editor.create(app, input), 'Experimental write: create one private draft (JSON input)');
+  app.command('juejin-review <account> <draftId>', input => editor.review(app, input), 'Read the draft and its current revision');
+  app.command('juejin-publish <account> <draftId> <revision>', input => editor.publish(app, input), 'Experimental public write: submit one reviewed draft for publication');
 
   app.command('bilibili-video <video>', input => bilibili.video(app, input), 'Read video stats by BV ID or URL');
 
   app.command('xiaohongshu-explore', input => xiaohongshu.explore(app, input), 'Read public discovery notes');
   app.command('xiaohongshu-profile <profile>', input => xiaohongshu.profile(app, input), 'Read a profile using the browser session');
 
+  app.command('twitter-compose <text> [url]', twitter.compose, 'Build an X composer link locally without posting');
   app.command('twitter-stats <post>', input => twitter.stats(app, input), 'Read public X counters by post ID or URL');
   app.command('twitter-embed <post>', input => twitter.embed(app, input), 'Verify an X embed and resolve the author link');
 }

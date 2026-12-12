@@ -1,20 +1,25 @@
 ---
 name: growth-skills
-description: Track product launches and community feedback with Mearl. Check post engagement, trending topics and creator metrics on V2EX, LINUX DO, Juejin, Bilibili, Xiaohongshu (RedNote) and X (Twitter). 适用于产品推广效果跟踪、跨平台互动对比、掘金热榜与作者文章、B 站视频统计、小红书主页与笔记点赞、X 推文和社区帖子数据。只读，不发帖、不评论。
+description: Promote products and analyze campaign results with Mearl. Plan channel-specific launches, prepare content and tagged links, compare engagement and conversion data across V2EX, LINUX DO, Juejin, Bilibili, Xiaohongshu and X. 适用于产品推广、渠道选题和文案、掘金草稿与发布、UTM 链接、B 站视频和小红书笔记数据、X 推文与社区反馈、推广增量和转化分析。掘金写入为实验功能。
 ---
 
 # Growth Skills
 
-All platforms share the `mearl growth` plugin. Choose commands from the table and read only the references for the requested platforms. Use `mearl growth --help` to check arguments.
+Use `mearl growth` to help the user reach the right audience and evaluate what happened after launch. Read the [campaign guide](references/campaign.md) for cross-platform work and only the relevant platform references.
+
+1. **Plan.** Identify the product, audience, concrete use case, destination and desired outcome. Use available context. Choose channels based on audience fit and community rules. Explain the product with verifiable examples.
+2. **Prepare.** Draft copy for each channel with a clear next action. Use `campaign-link` for distinct tracking links. Keep copy local unless the user asks to save or publish it.
+3. **Distribute.** Match the exact account, channel and content to the user's authorization. An instruction to prepare material or create a draft never authorizes publication. When no verified publishing path exists, return ready-to-use copy and clearly state what remains unsent.
+4. **Evaluate.** Use `campaign-delta` to compare snapshots of one post and `campaign-report` to compare converted visits by channel. Report the period, sample and attribution limits. Recommend the next action based on the user's goal.
 
 | Platform | Commands | Use for |
 | --- | --- | --- |
 | [V2EX](references/v2ex.md) | `v2ex-topic`, `v2ex-node` | Topic replies and node activity |
 | [LINUX DO](references/linux-do.md) | `linux-do-topic`, `linux-do-feed` | Topic totals, latest and hot discussions |
-| [掘金 / Juejin](references/juejin.md) | `juejin-hot`, `juejin-articles` | Rankings and author articles |
+| [掘金 / Juejin](references/juejin.md) | `juejin-hot`, `juejin-articles`, `juejin-options`, `juejin-account`, `juejin-preview`, `juejin-review` | Article performance, categories, tags, account checks and draft review |
 | [B 站 / Bilibili](references/bilibili.md) | `bilibili-video` | Video performance |
 | [小红书 / Xiaohongshu](references/xiaohongshu.md) | `xiaohongshu-explore`, `xiaohongshu-profile` | Discovery notes, profile counters and visible note likes |
-| [X / Twitter](references/twitter.md) | `twitter-stats`, `twitter-embed` | Post counters and public embed availability |
+| [X / Twitter](references/twitter.md) | `twitter-compose`, `twitter-stats`, `twitter-embed` | Local composer link, post counters and public embed availability |
 
 ## Run a query
 
@@ -29,6 +34,8 @@ For a cross-platform comparison, query each requested source separately. Link to
 
 ## Access and recovery
 
-The commands are read-only. Only `xiaohongshu-profile` uses the connected browser's session. Never request or export credentials. Report blocked targets, rate limits or format changes and continue with other requested platforms.
+**Experimental writes** have only been tested with simulated responses. `juejin-draft` saves a private draft. `juejin-publish` submits one reviewed draft for public release. Read the [Juejin workflow](references/juejin.md) first. Use only for an explicitly requested write. If the outcome is unclear, check the platform before retrying. Never infer public visibility from submission alone.
+
+Xiaohongshu profiles and Juejin author operations use the connected browser's session. Keep credentials, private drafts and account data out of logs and public reports. Report blocked targets, rate limits or format changes and continue with other requested platforms.
 
 If the plugin is missing or its path has moved, set `SKILL_DIR` to the directory containing this file and run `npx @mearl/setup plugin "$SKILL_DIR"` once. For connection problems, run `mearl check`.

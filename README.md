@@ -2,37 +2,46 @@
 
 [简体中文](README.md) · [English](README.en.md) · [Mearl](https://github.com/mearlhq/mearl)
 
-[Growth Skills](skills/growth-skills/SKILL.md) 是 [Mearl](https://mearlhq.github.io/mearl/) 生态中的产品推广 Skill。安装一次，AI Agent 和终端就能查询所有支持平台的社区反馈。
+[Growth Skills](skills/growth-skills/SKILL.md) 是一个基于 [Mearl](https://mearlhq.github.io/mearl/) 的 AI Agent Skill，帮助你**推广产品、分析推广效果**。一次安装即可为不同渠道准备内容和推广链接，跟踪发布后的互动变化，再结合站点数据判断哪些渠道带来了访问和转化。
 
-> 看看 V2EX「分享创造」和掘金热榜最近有什么开发者工具。分别列出讨论最活跃的三篇，附上回复或评论数和原文链接。
+> 我们要推广一款开发者工具。请分别为掘金和 X 写一版文案，生成能区分来源的试用链接，先给我预览。等我提供上线后一周的数据，再比较两个渠道有多少次访问带来了试用申请，转化率各是多少。
 
 ## 快速开始
 
-按 [Mearl 安装指南](https://mearlhq.github.io/mearl/installation.html) 连接浏览器，然后安装 Growth Skills。
+按 [Mearl 安装指南](https://mearlhq.github.io/mearl/installation.html) 连接浏览器，安装后即可在 Agent 或终端使用全部平台。
 
 ```bash
 npx @mearl/setup plugin install mearlhq/growth-skills --yes
+mearl growth --help
 ```
 
-在支持 Skills 的 Agent 中使用上面的提示词，或在终端运行以下命令。
+## 从推广到复盘
+
+1. **准备推广。** 根据受众和使用场景拟定内容，用 `campaign-link` 为每个渠道生成带 UTM 参数的链接。
+2. **跟踪反馈。** 发布后保存同一篇内容在两个时间点的统计，用 `campaign-delta` 查看新增浏览、评论和其他可比较指标。
+3. **分析转化。** 将同一时间段内各渠道的访问次数和发生转化的访问次数交给 `campaign-report`，比较转化量和转化率。访问和转化数据由你提供，工具不会把点赞算成转化。
 
 ```bash
-mearl growth v2ex-node create
-mearl growth juejin-hot
+mearl growth campaign-link https://example.org/try juejin spring-launch community tutorial
+mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
 ```
 
-## 已支持的平台
+在这组示例数据中，掘金带来的转化访问更多（10 次），X 的转化率更高（7% 对 4%）。总转化率按 17 / 350 计算，约为 4.86%。详见[推广与分析指南](skills/growth-skills/references/campaign.md)。
 
-| 平台 | 子命令 | 可查询的数据 |
+## 平台能力
+
+| 平台 | 子命令 | 用途 |
 | --- | --- | --- |
 | [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | 单帖回复数、节点近期主题 |
 | [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
-| [掘金](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` | 热榜与作者文章的阅读、点赞、评论和收藏 |
+| [掘金](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` · `juejin-options` · `juejin-account` · `juejin-preview` · `juejin-review` | 热榜、作者文章表现、分类标签、账号核对、草稿预览和回读 |
 | [B 站](skills/growth-skills/references/bilibili.md) | `bilibili-video` | 单条视频的播放、点赞、投币、收藏、分享、评论和弹幕 |
 | [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` | 公开主页粉丝数、获赞与收藏总数，发现页和主页笔记的点赞数 |
-| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-stats` · `twitter-embed` | 单帖浏览、点赞、回复、转发、引用和收藏，公开嵌入链接核验 |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` | 本地生成预填文案链接，查询单帖浏览和互动，核验公开嵌入 |
 
-点击平台名查看命令和数据范围，或运行 `mearl growth --help`。所有命令都通过 Mearl 发送只读 HTTP 请求，返回 JSON。只有小红书主页查询使用浏览器登录态。X 帖子统计和小红书数据来自网页内嵌数据，页面结构变化可能影响读取。
+**掘金写入处于实验阶段。** `juejin-draft` 会创建账号内的草稿，`juejin-publish` 会提交已核对的草稿供公开发布。两条命令都只做过本地模拟测试，尚未实际写入验证。仅预览时请使用 `juejin-preview`。详见[草稿与发布流程](skills/growth-skills/references/juejin.md)。
+
+掘金账号操作和小红书主页查询复用浏览器登录态。X 帖子统计和小红书数据来自网页内嵌数据，页面结构变化可能影响读取。
 
 ## 接入更多平台
 

@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import { plugin } from '../test-support/fake-host.mjs';
 
 const post = '9007199254740993';
+
+test('compose returns a local review link with encoded text and intact attribution', () => {
+  const api = plugin();
+  const text = '试用 #Demo & feedback\nLine two';
+  const url = 'https://example.org/try?utm_source=twitter&utm_campaign=v1#demo';
+  const draft = api['twitter-compose']({ text, url });
+  const intent = new URL(draft.composerUrl);
+  assert.equal(draft.status, 'preview');
+  assert.equal(intent.origin + intent.pathname, 'https://x.com/intent/tweet');
+  assert.deepEqual(Object.fromEntries(intent.searchParams), { text, url });
+  assert.throws(() => api['twitter-compose']({ text, url: 'data:text/plain,test' }), /destination/);
+  assert.throws(() => api['twitter-compose']({ text, publish: true }), /text/);
+  assert.equal(api.calls.length, 0);
+});
+
 const tweet = {
   rest_id: post, __typename: 'Tweet', counts: {
     favorite_count: 3, reply_count: 0, quote_count: 1, retweet_count: 5, bookmark_count: 4,

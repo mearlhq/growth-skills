@@ -16,7 +16,9 @@ All platforms ship together in [one Skill](skills/growth-skills/SKILL.md). Follo
 
 Prefer a verified API through `app.invoke('send_request', ...)`. Use fixed platform endpoints, validate identifiers and disable cookies for public reads. When a login is necessary, let Mearl use the intended browser session. Document any page steps the platform requires. Keep cookies, tokens, session captures and customer data out of issues, fixtures, errors and logs.
 
-For writes, keep drafts and publishing separate. Check the intended account and target. Verify the resulting object before reporting success or retrying after an ambiguous response. Use an authorized test target for live writes.
+For writes, keep local previews, private drafts and public submissions separate. Check the intended account, target and reviewed content. Simulate rejection, timeouts, stale drafts and failed readback. Never automatically retry an ambiguous write. Use an explicitly authorized target for live writes and label simulation-only commands as experimental.
+
+Keep cross-platform promotion and measurement tools in [campaign.mjs](skills/growth-skills/scripts/campaign.mjs) and explain their inputs in the [campaign guide](skills/growth-skills/references/campaign.md). Preserve the distinction between platform engagement and attributed visits.
 
 ## Verify locally
 

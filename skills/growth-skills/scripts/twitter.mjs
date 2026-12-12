@@ -1,3 +1,20 @@
+export function compose({ text, url, ...extra }) {
+  if (Object.keys(extra).length || typeof text !== 'string' || !text.trim()) {
+    throw new Error('Expected post text and an optional destination URL.');
+  }
+  const intent = new URL('https://x.com/intent/tweet');
+  intent.searchParams.set('text', text);
+  if (url !== undefined) {
+    if (typeof url !== 'string') throw new Error('Expected a destination URL.');
+    const target = new URL(url);
+    if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) {
+      throw new Error('Expected an HTTP(S) destination without credentials.');
+    }
+    intent.searchParams.set('url', target.href);
+  }
+  return { status: 'preview', composerUrl: intent.href };
+}
+
 function postId(input) {
   const value = input.post;
   if (Object.keys(input).length === 1 && typeof value === 'string') {

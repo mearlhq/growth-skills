@@ -29,12 +29,14 @@ test('all commands are documented and each platform has one row in each index', 
     },
   });
   const references = (await readdir(new URL('references/', skill))).filter(file => file.endsWith('.md'));
+  const platforms = references.filter(file => file !== 'campaign.md');
   const index = await read(new URL('SKILL.md', skill));
   const readmes = await Promise.all(['README.md', 'README.en.md'].map(path => read(new URL(path, root))));
   for (const text of [index, ...readmes]) {
     const rows = text.split('\n').filter(line => line.startsWith('| ['));
-    assert.equal(rows.length, references.length);
-    for (const ref of references) {
+    assert.ok(text.includes('references/campaign.md)'));
+    assert.equal(rows.length, platforms.length);
+    for (const ref of platforms) {
       assert.equal(rows.filter(row => row.includes('references/' + ref + ')')).length, 1, ref);
     }
   }

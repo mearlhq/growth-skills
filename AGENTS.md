@@ -1,6 +1,10 @@
 # Growth Skills
 
-This repository ships one public Mearl Skill, `growth-skills`, with one plugin, `growth`. A single installation must include every supported platform. Keep product-specific copy, account data, campaign logs and analytics history outside the repository.
+Growth Skills helps users promote products and measure what each channel delivers. Ship one public Mearl Skill, `growth-skills`, with one plugin, `growth`. A single installation must include every supported platform. Keep product-specific copy, account data, campaign logs and analytics history outside the repository.
+
+- Design features around preparing a launch, distributing approved content and analyzing results. Keep cross-platform campaign tools under `campaign-*` and platform operations under their own prefix.
+- Distinguish local previews, authenticated reads, private writes and public submissions in help and documentation. Label simulated writes as experimental until an authorized live test verifies the outcome.
+- Separate platform engagement from site visits and conversions. For comparisons, state the observation window, attribution source and denominator. Keep missing metrics distinct from zero.
 
 ## Improve the Skill during real use
 

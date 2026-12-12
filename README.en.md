@@ -2,37 +2,46 @@
 
 [简体中文](README.md) · [English](README.en.md) · [Mearl](https://github.com/mearlhq/mearl)
 
-[Growth Skills](skills/growth-skills/SKILL.md) is a [Mearl](https://mearlhq.github.io/mearl/en.html) Skill for tracking community feedback after a product launch. One installation gives your AI agent and terminal access to all supported platforms.
+[Growth Skills](skills/growth-skills/SKILL.md) is one [Mearl](https://mearlhq.github.io/mearl/en.html) Skill to **promote products and measure campaign results**. Prepare content and tracking links for each audience, track changes in engagement and use site analytics to see which channels brought visits and conversions.
 
-> Find developer tools in the V2EX Create node and Juejin's hot list. For each community, show the three most discussed posts with their reply or comment counts and original links.
+> We’re launching a developer tool. Draft a Juejin article and an X post with separate trial links. Show me the previews first. Once I share the first week’s data, compare converted visits and conversion rates by channel.
 
 ## Quick start
 
-Connect a browser using the [Mearl installation guide](https://mearlhq.github.io/mearl/en/installation.html), then install Growth Skills.
+Connect a browser using the [Mearl installation guide](https://mearlhq.github.io/mearl/en/installation.html). One installation covers every platform in your agent and terminal.
 
 ```bash
 npx @mearl/setup plugin install mearlhq/growth-skills --yes
+mearl growth --help
 ```
 
-Use the prompt above in a compatible agent or run these commands in a terminal.
+## From promotion to analysis
+
+1. **Prepare the campaign.** Tailor the message to each audience and use `campaign-link` to generate distinct UTM links.
+2. **Track engagement.** Capture the same post at two points in time and use `campaign-delta` to compare views, replies and other available counters.
+3. **Measure conversions.** Supply visits and converted visits for each channel over the same period. `campaign-report` compares conversion volume and rates using your analytics. Platform likes do not count as conversions.
 
 ```bash
-mearl growth v2ex-node create
-mearl growth juejin-hot
+mearl growth campaign-link https://example.org/try juejin spring-launch community tutorial
+mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
 ```
 
-## Supported platforms
+In this example Juejin brings more converted visits (10), while X has the higher conversion rate (7% versus 4%). The combined rate is 17 / 350, or 4.86%. See the [campaign guide](skills/growth-skills/references/campaign.md).
 
-| Platform | Subcommands | What you can check |
+## Platforms
+
+| Platform | Subcommands | Use for |
 | --- | --- | --- |
 | [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | Topic reply counts and recent topics in a node |
 | [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | Topic views, likes and post totals, latest and hot feeds |
-| [Juejin](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` | Views, likes, comments and favorites for trending articles or an author's posts |
+| [Juejin](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` · `juejin-options` · `juejin-account` · `juejin-preview` · `juejin-review` | Rankings, article metrics, categories, tags, account checks and draft review |
 | [Bilibili](skills/growth-skills/references/bilibili.md) | `bilibili-video` | Video views, likes, coins, favorites, shares, comments and danmaku |
 | [Xiaohongshu](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` | Public followers, combined likes and saves, and note likes on discovery and profile pages |
-| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-stats` · `twitter-embed` | Post views, likes, replies, reposts, quotes, bookmarks and public embed availability |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` | Local composer link, post views and engagement, public embed availability |
 
-Select a platform for command details and coverage, or run `mearl growth --help`. All commands use Mearl to send read-only HTTP requests and return JSON. Only Xiaohongshu profile lookups use the connected browser's signed-in session. X post statistics and Xiaohongshu data rely on embedded page data and may break when the page format changes.
+**Experimental Juejin writes.** `juejin-draft` creates an account draft. `juejin-publish` submits a reviewed draft for public release. Both have only been tested with local simulations. Use `juejin-preview` for a local preview. See the [draft and publication workflow](skills/growth-skills/references/juejin.md).
+
+Juejin author operations and Xiaohongshu profile lookups use the connected browser's session. X post statistics and Xiaohongshu data rely on embedded page data and may break when the page format changes.
 
 ## Add a platform
 
