@@ -32,6 +32,7 @@ export default function register(app) {
   app.command('juejin-publish <account> <draftId> <revision>', input => editor.publish(app, input), 'Experimental public write: submit one reviewed draft for publication');
 
   app.command('bilibili-video <video>', input => bilibili.video(app, input), 'Read video stats by BV ID or URL');
+  app.command('bilibili-upload', input => bilibili.upload(app, input), 'Private upload: select one MP4 in the checked editor, without publishing (JSON input)');
 
   app.command('zhihu-answer <tabId>', input => zhihu.answer(app, input), 'Inspect the open Zhihu answer, counters and current account');
   app.command('zhihu-comment', input => zhihu.comment(app, input), 'Public write: post one reviewed comment on the inspected Zhihu answer (JSON input)');
@@ -40,9 +41,12 @@ export default function register(app) {
   app.command('zhihu-article <tabId>', input => zhihu.article(app, input), 'Check the open article after publication without posting again');
 
   app.command('xiaohongshu-explore', input => xiaohongshu.explore(app, input), 'Read public discovery notes');
+  app.command('xiaohongshu-upload', input => xiaohongshu.upload(app, input), 'Private upload: select one MP4 in the checked editor, without publishing (JSON input)');
   app.command('xiaohongshu-profile <profile>', input => xiaohongshu.profile(app, input), 'Read a profile using the browser session');
+  app.command('xiaohongshu-status', input => xiaohongshu.status(app, input), 'Read the review status of one visible note in the creator dashboard (JSON input)');
 
   app.command('twitter-compose <text> [url]', twitter.compose, 'Build an X composer link locally without posting');
+  app.command('twitter-upload', input => twitter.upload(app, input), 'Private upload: select one MP4 in the checked editor, without publishing (JSON input)');
   app.command('twitter-stats <post>', input => twitter.stats(app, input), 'Read public X counters by post ID or URL');
   app.command('twitter-embed <post>', input => twitter.embed(app, input), 'Verify an X embed and resolve the author link');
 }

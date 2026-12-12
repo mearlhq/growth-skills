@@ -35,10 +35,12 @@ mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring
 | [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | 单帖回复数、节点近期主题 |
 | [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
 | [掘金](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` · `juejin-options` · `juejin-account` · `juejin-preview` · `juejin-review` | 热榜、作者文章表现、分类标签、账号核对、草稿预览和回读 |
-| [B 站](skills/growth-skills/references/bilibili.md) | `bilibili-video` | 单条视频的播放、点赞、投币、收藏、分享、评论和弹幕 |
+| [B 站](skills/growth-skills/references/bilibili.md) | `bilibili-video` · `bilibili-upload` | 将视频传入投稿页，查询公开稿件表现 |
 | [知乎](skills/growth-skills/references/zhihu.md) | `zhihu-answer` · `zhihu-comment` · `zhihu-review` · `zhihu-publish` · `zhihu-article` | 查看回答和文章数据、核对草稿，明确授权后发表评论或发布已审阅的文章 |
-| [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` | 公开主页粉丝数、获赞与收藏总数，发现页和主页笔记的点赞数 |
-| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` | 本地生成预填文案链接，查询单帖浏览和互动，核验公开嵌入 |
+| [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` · `xiaohongshu-upload` · `xiaohongshu-status` | 将视频传入发布页，核对笔记审核状态，查看发现页和主页数据 |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` · `twitter-upload` | 预填文案，将视频传入发帖页，查询互动和嵌入状态 |
+
+上传视频请使用 3.7.4 或更高版本的 Mearl 扩展。Mearl 将本机的一个 MP4 文件中转到已核对账号的编辑页，无需开启「允许访问文件网址」。请确认上传完成、文案、封面和内容声明后再单独发布。
 
 **掘金写入处于实验阶段。** `juejin-draft` 会创建账号内的草稿，`juejin-publish` 会提交已核对的草稿供公开发布。两条命令都只做过本地模拟测试，尚未实际写入验证。仅预览时请使用 `juejin-preview`。详见[草稿与发布流程](skills/growth-skills/references/juejin.md)。
 

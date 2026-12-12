@@ -1,3 +1,21 @@
+import { stageVideo } from './video-upload.mjs';
+
+function emptyComposer(selector, account) {
+  const modal = document.querySelector('[aria-modal="true"][role="dialog"]');
+  // Changing disclosure on an intent page can silently drop the attachment.
+  return location.origin === 'https://x.com' && location.pathname === '/compose/post' &&
+    /^@[A-Za-z0-9_]{1,15}$/.test(account) &&
+    document.querySelector('[data-testid="AppTabBar_Profile_Link"]')?.getAttribute('href') === '/' + account.slice(1) &&
+    !!modal?.querySelector('[data-testid="UserAvatar-Container-' + account.slice(1) + '"]') &&
+    modal.querySelectorAll('[contenteditable="true"]').length === 1 &&
+    !modal.querySelector('[data-testid="attachments"], video, [data-testid="removeMedia"]') &&
+    document.querySelectorAll(selector).length === 1 && document.querySelector(selector).files.length === 0;
+}
+
+export function upload(app, input) {
+  return stageVideo(app, input, emptyComposer, '[aria-modal="true"][role="dialog"] input[data-testid="fileInput"][accept*="video/mp4"]');
+}
+
 export function compose({ text, url, ...extra }) {
   if (Object.keys(extra).length || typeof text !== 'string' || !text.trim()) {
     throw new Error('Expected post text and an optional destination URL.');

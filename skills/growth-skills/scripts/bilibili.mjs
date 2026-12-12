@@ -1,3 +1,22 @@
+import { stageVideo } from './video-upload.mjs';
+
+async function signedIn(app, account) {
+  const { status, body } = await app.invoke('send_request', {
+    url: 'https://api.bilibili.com/x/web-interface/nav', method: 'GET', withCookies: true, responseType: 'auto',
+  });
+  return status === 200 && body?.code === 0 && body.data?.isLogin === true && body.data.uname === account;
+}
+
+function emptyUploader(selector) {
+  return location.origin === 'https://member.bilibili.com' && location.pathname === '/platform/upload/video/frame' &&
+    !!document.querySelector('.bcc-upload-wrapper')?.innerText.includes('上传视频') &&
+    document.querySelectorAll(selector).length === 1 && document.querySelector(selector).files.length === 0;
+}
+
+export function upload(app, input) {
+  return stageVideo(app, input, emptyUploader, '.bcc-upload-wrapper input[type="file"][accept*=".mp4"]', signedIn);
+}
+
 function parseVideo(input) {
   const value = input.video;
   if (Object.keys(input).length === 1 && typeof value === 'string') {

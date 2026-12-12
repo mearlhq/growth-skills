@@ -1,3 +1,49 @@
+import { stageVideo } from './video-upload.mjs';
+
+function emptyUploader(selector, account) {
+  const input = document.querySelector(selector);
+  return location.origin === 'https://creator.xiaohongshu.com' && location.pathname === '/publish/publish' &&
+    document.querySelector('.name-box')?.innerText.trim() === account &&
+    document.querySelectorAll(selector).length === 1 && input.files.length === 0 &&
+    input.parentElement.innerText.includes('上传视频');
+}
+
+export function upload(app, input) {
+  return stageVideo(app, input, emptyUploader, 'input.upload-input[type="file"][accept*=".mp4"]');
+}
+
+// Profile cards can include a creator's own pending posts. Check the dashboard instead.
+function readStatus(account, title, time) {
+  if (location.origin !== 'https://creator.xiaohongshu.com' || location.pathname !== '/new/note-manager' ||
+      document.querySelector('.name-box')?.innerText.trim() !== account) return null;
+  const rows = [...document.querySelectorAll('.note-card')].filter(row =>
+    row.querySelector('.note-card__title')?.innerText.trim() === title &&
+    row.querySelector('.note-card__time')?.innerText.trim() === time);
+  if (rows.length !== 1) return null;
+  const tag = rows[0].querySelector('.note-card__tag')?.innerText.trim();
+  if (tag === '审核中') return 'pending';
+  if (tag === '未通过') return 'rejected';
+  if (!tag && document.querySelector('.tab-item--active')?.innerText.trim() === '已发布') return 'published';
+  return 'unknown';
+}
+
+export async function status(app, input) {
+  const { tabId, account, title, time } = input;
+  if (Object.keys(input).some(key => !['tabId', 'account', 'title', 'time'].includes(key)) ||
+      !Number.isSafeInteger(tabId) || tabId < 1 ||
+      ![account, title, time].every(s => typeof s === 'string' && s && s === s.trim()) ||
+      !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(time)) {
+    throw new Error('Expected a numeric tabId, creator account, title and displayed time (YYYY-MM-DD HH:mm).');
+  }
+  const { result } = await app.invoke('page_eval', {
+    tabId, expression: '(' + readStatus + ')', args: [account, title, time],
+  });
+  if (!['pending', 'rejected', 'published', 'unknown'].includes(result)) {
+    throw new Error('Check the creator dashboard, signed-in account and one matching visible note.');
+  }
+  return { status: result };
+}
+
 function profileId(input) {
   const value = input.profile;
   if (Object.keys(input).length === 1 && typeof value === 'string') {

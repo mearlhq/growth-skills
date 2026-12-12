@@ -35,10 +35,12 @@ In this example Juejin brings more converted visits (10), while X has the higher
 | [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | Topic reply counts and recent topics in a node |
 | [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | Topic views, likes and post totals, latest and hot feeds |
 | [Juejin](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` · `juejin-options` · `juejin-account` · `juejin-preview` · `juejin-review` | Rankings, article metrics, categories, tags, account checks and draft review |
-| [Bilibili](skills/growth-skills/references/bilibili.md) | `bilibili-video` | Video views, likes, coins, favorites, shares, comments and danmaku |
+| [Bilibili](skills/growth-skills/references/bilibili.md) | `bilibili-video` · `bilibili-upload` | Attach a video in the creator editor and read public video metrics |
 | [Zhihu](skills/growth-skills/references/zhihu.md) | `zhihu-answer` · `zhihu-comment` · `zhihu-review` · `zhihu-publish` · `zhihu-article` | Inspect answers, articles and saved drafts. With explicit authorization, post a comment or publish a reviewed draft |
-| [Xiaohongshu](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` | Public followers, combined likes and saves, and note likes on discovery and profile pages |
-| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` | Local composer link, post views and engagement, public embed availability |
+| [Xiaohongshu](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` · `xiaohongshu-upload` · `xiaohongshu-status` | Attach a video, check creator review status and read discovery and profile metrics |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` · `twitter-upload` | Prepare copy, attach a video in the composer and check counters and embed availability |
+
+Use Mearl extension 3.7.4 or later for video uploads. Mearl relays one local MP4 to the verified account’s editor without requiring file URL access. Confirm the upload, copy, cover and disclosure before a separate authorized submission.
 
 **Experimental Juejin writes.** `juejin-draft` creates an account draft. `juejin-publish` submits a reviewed draft for public release. Both have only been tested with local simulations. Use `juejin-preview` for a local preview. See the [draft and publication workflow](skills/growth-skills/references/juejin.md).
 
