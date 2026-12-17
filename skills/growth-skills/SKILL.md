@@ -5,12 +5,11 @@ description: Promote products and analyze campaign results with Mearl. Plan chan
 
 # Growth Skills
 
-Use `mearl growth` to help the user reach the right audience and evaluate what happened after launch. Read the [campaign guide](references/campaign.md) for cross-platform work and only the relevant platform references.
+Use `mearl growth` for platform reads, drafts, media uploads and optional campaign tracking across supported channels. Read only the relevant platform reference, or [campaign.md](references/campaign.md) when the user asks for UTM links or cross-channel reports.
 
-1. **Plan.** Identify the product, audience, concrete use case, destination and desired outcome. Use available context. Choose channels based on audience fit and community rules. Explain the product with verifiable examples.
-2. **Prepare.** Draft copy for each channel with a clear next action. Use `campaign-link` for distinct tracking links. Keep copy local unless the user asks to save or publish it.
-3. **Distribute.** Match the exact account, channel and content to the user's authorization. An instruction to prepare material or create a draft never authorizes publication. When no verified publishing path exists, return ready-to-use copy and clearly state what remains unsent.
-4. **Evaluate.** Use `campaign-delta` to compare snapshots of one post and `campaign-report` to compare converted visits by channel. Report the period, sample and attribution limits. Recommend the next action based on the user's goal.
+- **Clean links by default.** Keep canonical URLs unmodified unless the user explicitly asks for UTM tracking parameters via `campaign-link`.
+- **Keep drafts local unless authorized.** An instruction to prepare material or draft copy never authorizes saving remotely or publishing. Match the exact account, channel and content to the user's authorization; when no verified publishing path exists, return ready-to-use copy and state what remains unsent.
+- **Measure only when requested.** Use `campaign-delta` and `campaign-report` when comparing snapshots or channel conversions, stating the period, sample and attribution limits.
 
 | Platform | Commands | Use for |
 | --- | --- | --- |

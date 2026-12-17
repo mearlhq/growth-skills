@@ -1,10 +1,10 @@
-# Campaign planning and measurement
+# Campaign utilities (optional)
 
-Start with the product, its audience and one outcome, such as a trial signup. Pick a destination that can measure that outcome. For each channel, explain one specific use case, show evidence and give readers one next step. Respect the community's promotion rules and disclose the author's connection to the product. Keep private account identifiers out of copy and tracking parameters.
+Use these local utilities only when the user asks for UTM-tagged links, snapshot deltas or cross-channel conversion reports. By default, use clean canonical URLs without adding tracking parameters.
 
 All three campaign commands run locally. They do not save data, call an analytics service or send a post.
 
-## Give each distribution channel its own link
+## Generate a UTM link (on request)
 
 ```bash
 mearl growth campaign-link https://example.org/try juejin spring-launch community tutorial
