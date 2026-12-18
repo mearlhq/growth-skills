@@ -93,6 +93,26 @@ test('twitter-upload refuses intent resets and previously attached media', async
   }
 });
 
+test('twitter-upload also stages 1-4 local images without publishing', async () => {
+  const host = editor(sites[0][1]);
+  assert.deepEqual(
+    await host['twitter-upload']({ tabId: 12, account: '@demo', filePaths: ['/tmp/a.jpg', '/tmp/b.png'] }),
+    { tabId: 12, status: 'file-selected', fileCount: 2, published: false },
+  );
+  assert.deepEqual(host.uploads[0].files, [{ filePath: '/tmp/a.jpg' }, { filePath: '/tmp/b.png' }]);
+
+  const single = editor(sites[0][1]);
+  assert.deepEqual(
+    await single['twitter-upload']({ tabId: 12, account: '@demo', filePath: '/tmp/cover.webp' }),
+    { tabId: 12, status: 'file-selected', fileCount: 1, published: false },
+  );
+
+  await assert.rejects(
+    editor(sites[0][1])['twitter-upload']({ tabId: 12, account: '@demo', filePaths: ['/tmp/1.jpg', '/tmp/2.jpg', '/tmp/3.jpg', '/tmp/4.jpg', '/tmp/5.jpg'] }),
+    /1-4 image/,
+  );
+});
+
 test('xiaohongshu-status requires a unique visible note and explicit publication evidence', async () => {
   const status = (options, extra) => {
     const host = editor('https://creator.xiaohongshu.com/new/note-manager', options);

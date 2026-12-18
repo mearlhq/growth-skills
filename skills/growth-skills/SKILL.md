@@ -1,6 +1,6 @@
 ---
 name: growth-skills
-description: Promote products and analyze campaign results with Mearl. Plan channel-specific launches, prepare content and tagged links, compare engagement and conversion data across V2EX, LINUX DO, Juejin, Zhihu, Bilibili, Xiaohongshu and X. 适用于产品推广、渠道选题和文案、知乎回答数据与评论、掘金草稿与发布、UTM 链接、B 站视频和小红书笔记数据、X 推文与社区反馈、推广增量和转化分析。掘金写入为实验功能。
+description: Promote products and analyze campaign results with Mearl. Plan channel-specific launches, prepare content and tagged links, compare engagement and conversion data across V2EX, LINUX DO, Juejin, Zhihu, Bilibili, Xiaohongshu, X and Reddit. 适用于产品推广、渠道选题和文案、知乎回答数据与评论、掘金草稿与发布、UTM 链接、B 站视频和小红书笔记数据、X 推文与社区反馈、Reddit 帖子检查与插图上传、推广增量和转化分析。掘金写入为实验功能。
 ---
 
 # Growth Skills
@@ -19,7 +19,8 @@ Use `mearl growth` for platform reads, drafts, media uploads and optional campai
 | [B 站 / Bilibili](references/bilibili.md) | `bilibili-video`, `bilibili-upload` | Attach a video in the creator editor and read public video metrics |
 | [知乎 / Zhihu](references/zhihu.md) | `zhihu-answer`, `zhihu-comment`, `zhihu-review`, `zhihu-publish`, `zhihu-article` | Check answers, saved drafts and article pages. Only publish a reviewed article or post a comment with explicit authorization |
 | [小红书 / Xiaohongshu](references/xiaohongshu.md) | `xiaohongshu-explore`, `xiaohongshu-profile`, `xiaohongshu-upload`, `xiaohongshu-status` | Attach a video, check creator review status and read discovery and profile metrics |
-| [X / Twitter](references/twitter.md) | `twitter-compose`, `twitter-stats`, `twitter-embed`, `twitter-upload` | Prepare copy, attach a video in the composer and check counters and embed availability |
+| [X / Twitter](references/twitter.md) | `twitter-compose`, `twitter-stats`, `twitter-embed`, `twitter-upload` | Prepare copy, attach video or 1–4 images in the composer and check counters and embed availability |
+| [Reddit](references/reddit.md) | `reddit-post`, `reddit-submitted`, `reddit-upload` | Inspect post metrics, image counts and removal state, list recent submissions and attach an image in the composer or edit form |
 
 Use Mearl extension 3.7.4 or later for video uploads. Mearl relays one local MP4 to the verified account’s editor without requiring file URL access. Confirm the upload, copy, cover and disclosure before a separate authorized submission.
 

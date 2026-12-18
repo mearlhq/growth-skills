@@ -3,6 +3,7 @@ import * as campaign from './campaign.mjs';
 import * as juejin from './juejin.mjs';
 import * as editor from './juejin-editor.mjs';
 import * as linuxDo from './linux-do.mjs';
+import * as reddit from './reddit.mjs';
 import * as twitter from './twitter.mjs';
 import * as v2ex from './v2ex.mjs';
 import * as xiaohongshu from './xiaohongshu.mjs';
@@ -46,7 +47,11 @@ export default function register(app) {
   app.command('xiaohongshu-status', input => xiaohongshu.status(app, input), 'Read the review status of one visible note in the creator dashboard (JSON input)');
 
   app.command('twitter-compose <text> [url]', twitter.compose, 'Build an X composer link locally without posting');
-  app.command('twitter-upload', input => twitter.upload(app, input), 'Private upload: select one MP4 in the checked editor, without publishing (JSON input)');
+  app.command('twitter-upload', input => twitter.upload(app, input), 'Private upload: select one MP4 or 1-4 images in the checked editor, without publishing (JSON input)');
   app.command('twitter-stats <post>', input => twitter.stats(app, input), 'Read public X counters by post ID or URL');
   app.command('twitter-embed <post>', input => twitter.embed(app, input), 'Verify an X embed and resolve the author link');
+
+  app.command('reddit-post <post>', input => reddit.post(app, input), 'Read a Reddit post, counters, image count and removal state by ID or URL');
+  app.command('reddit-submitted <user> [limit]', input => reddit.submitted(app, input), 'List recent Reddit submissions for a user');
+  app.command('reddit-upload', input => reddit.upload(app, input), 'Private upload: select one image in the checked Reddit composer or edit form, without publishing (JSON input)');
 }

@@ -32,4 +32,4 @@ Use the desktop editor in the intended browser session. These commands operate o
 
 4. Run `mearl growth zhihu-article <tabId>` on the article permalink to verify title, author, body image count and available engagement counters. Missing or rounded counters are null. A successful read only confirms visibility in that browser. Check the permalink separately without signing in before claiming public visibility.
 
-Publication and navigation are asynchronous. If the click times out or the result is uncertain, check the existing article, the editor status and creator dashboard. Do not click again just to obtain a success response. Use the read command for subsequent checks.
+Publication and navigation are asynchronous. Sometimes Zhihu publishes the article and then triggers a browser `beforeunload` dialog while redirecting away from `/p/<id>/edit`, which causes `zhihu-publish` to report an unconfirmed result. If the click times out or the result is uncertain, open `https://zhuanlan.zhihu.com/p/<id>` in a new tab and run `mearl growth zhihu-article <newTabId>` to verify before considering any action. Do not click Publish again just to obtain a success response.

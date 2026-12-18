@@ -38,7 +38,8 @@ mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring
 | [B 站](skills/growth-skills/references/bilibili.md) | `bilibili-video` · `bilibili-upload` | 将视频传入投稿页，查询公开稿件表现 |
 | [知乎](skills/growth-skills/references/zhihu.md) | `zhihu-answer` · `zhihu-comment` · `zhihu-review` · `zhihu-publish` · `zhihu-article` | 查看回答和文章数据、核对草稿，明确授权后发表评论或发布已审阅的文章 |
 | [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` · `xiaohongshu-upload` · `xiaohongshu-status` | 将视频传入发布页，核对笔记审核状态，查看发现页和主页数据 |
-| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` · `twitter-upload` | 预填文案，将视频传入发帖页，查询互动和嵌入状态 |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` · `twitter-upload` | 预填文案，将视频或 1–4 张图片传入发帖页，查询互动和嵌入状态 |
+| [Reddit](skills/growth-skills/references/reddit.md) | `reddit-post` · `reddit-submitted` · `reddit-upload` | 查询帖子数据、配图数与风控状态，查看近期发帖记录，向发帖/编辑页传入图片 |
 
 上传视频请使用 3.7.4 或更高版本的 Mearl 扩展。Mearl 将本机的一个 MP4 文件中转到已核对账号的编辑页，无需开启「允许访问文件网址」。请确认上传完成、文案、封面和内容声明后再单独发布。
 

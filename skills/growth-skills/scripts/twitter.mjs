@@ -12,8 +12,46 @@ function emptyComposer(selector, account) {
     document.querySelectorAll(selector).length === 1 && document.querySelector(selector).files.length === 0;
 }
 
-export function upload(app, input) {
-  return stageVideo(app, input, emptyComposer, '[aria-modal="true"][role="dialog"] input[data-testid="fileInput"][accept*="video/mp4"]');
+const IMAGE_EXT = /\.(?:jpe?g|png|webp|gif)$/i;
+const ABS_PATH = /^(?:\/|[a-z]:[\\/]).+/i;
+
+export async function upload(app, input) {
+  const { tabId, account, filePath, filePaths, ...extra } = input || {};
+  if (Object.keys(extra).length) {
+    throw new Error('Expected tabId, exact account and filePath or filePaths.');
+  }
+  const hasSingle = filePath !== undefined;
+  const hasMulti = filePaths !== undefined;
+  if (hasSingle === hasMulti) {
+    throw new Error('Expected tabId, exact account and either filePath or filePaths.');
+  }
+  // Keep single-MP4 path delegating directly to stageVideo.
+  if (hasSingle && typeof filePath === 'string' && /\.mp4$/i.test(filePath)) {
+    return stageVideo(app, input, emptyComposer, '[aria-modal="true"][role="dialog"] input[data-testid="fileInput"][accept*="video/mp4"]');
+  }
+  const list = hasMulti ? filePaths : [filePath];
+  if (!['number', 'string'].includes(typeof tabId) || !/^[1-9]\d*$/.test(String(tabId)) ||
+      !Number.isSafeInteger(Number(tabId)) || typeof account !== 'string' || !account ||
+      account !== account.trim() || !Array.isArray(list) || list.length < 1 || list.length > 4 ||
+      list.some(p => typeof p !== 'string' || !ABS_PATH.test(p) || !IMAGE_EXT.test(p) || /[\0\r\n]/.test(p))) {
+    throw new Error('Expected tabId, exact account and an absolute MP4 filePath or 1-4 image paths.');
+  }
+  const id = Number(tabId);
+  const selector = '[aria-modal="true"][role="dialog"] input[data-testid="fileInput"]';
+  const { result } = await app.invoke('page_eval', {
+    tabId: id, expression: '(' + emptyComposer + ')', args: [selector, account],
+  });
+  if (result !== true) throw new Error('Check the account, editor and empty media slot before uploading.');
+  let res;
+  try {
+    res = await app.invoke('page_upload', {
+      tabId: id, selector, files: list.map(p => ({ filePath: p })), observe: { network: false },
+    });
+  } catch {
+    throw new Error('Upload not confirmed. Inspect the editor before retrying.');
+  }
+  if (res?.action?.success !== true) throw new Error('Check the editor. Upload was not confirmed.');
+  return { tabId: id, status: 'file-selected', fileCount: list.length, published: false };
 }
 
 export function compose({ text, url, ...extra }) {
