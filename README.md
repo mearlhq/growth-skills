@@ -1,6 +1,10 @@
 # Growth Skills
 
-[简体中文](README.md) · [English](README.en.md) · [Mearl](https://github.com/mearlhq/mearl)
+[![Mearl GitHub Stars](https://img.shields.io/github/stars/mearlhq/mearl?style=social&label=Mearl)](https://github.com/mearlhq/mearl)
+[![CI](https://github.com/mearlhq/growth-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/mearlhq/growth-skills/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/mearlhq/growth-skills?color=64748b)](LICENSE)
+
+[简体中文](README.md) · [English](README.en.md) · [Mearl 主仓](https://github.com/mearlhq/mearl) · [产品官网](https://mearlhq.github.io/mearl/)
 
 [Growth Skills](skills/growth-skills/SKILL.md) 是一个基于 [Mearl](https://mearlhq.github.io/mearl/) 的 AI Agent Skill，帮助你**推广产品、分析推广效果**。一次安装即可为不同渠道准备内容和推广链接，跟踪发布后的互动变化，再结合站点数据判断哪些渠道带来了访问和转化。
 

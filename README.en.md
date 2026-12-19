@@ -1,6 +1,10 @@
 # Growth Skills
 
-[简体中文](README.md) · [English](README.en.md) · [Mearl](https://github.com/mearlhq/mearl)
+[![Mearl GitHub Stars](https://img.shields.io/github/stars/mearlhq/mearl?style=social&label=Mearl)](https://github.com/mearlhq/mearl)
+[![CI](https://github.com/mearlhq/growth-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/mearlhq/growth-skills/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/mearlhq/growth-skills?color=64748b)](LICENSE)
+
+[简体中文](README.md) · [English](README.en.md) · [Mearl](https://github.com/mearlhq/mearl/blob/main/README.en.md) · [Website](https://mearlhq.github.io/mearl/en.html)
 
 [Growth Skills](skills/growth-skills/SKILL.md) is one [Mearl](https://mearlhq.github.io/mearl/en.html) Skill to **promote products and measure campaign results**. Prepare content and tracking links for each audience, track changes in engagement and use site analytics to see which channels brought visits and conversions.
 
