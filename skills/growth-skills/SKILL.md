@@ -20,7 +20,7 @@ Use `mearl growth` for platform reads, drafts, media uploads and optional campai
 | [知乎 / Zhihu](references/zhihu.md) | `zhihu-answer`, `zhihu-comment`, `zhihu-review`, `zhihu-publish`, `zhihu-article` | Check answers, saved drafts and article pages. Only publish a reviewed article or post a comment with explicit authorization |
 | [小红书 / Xiaohongshu](references/xiaohongshu.md) | `xiaohongshu-explore`, `xiaohongshu-profile`, `xiaohongshu-upload`, `xiaohongshu-status` | Attach a video, check creator review status and read discovery and profile metrics |
 | [X / Twitter](references/twitter.md) | `twitter-compose`, `twitter-stats`, `twitter-embed`, `twitter-upload` | Prepare copy, attach video or 1–4 images in the composer and check counters and embed availability |
-| [Reddit](references/reddit.md) | `reddit-post`, `reddit-submitted`, `reddit-subreddit`, `reddit-submit`, `reddit-upload` | Inspect posts, subreddit rules/flairs and recent submissions; submit an approved self/link post via API or attach an image in the composer/edit form |
+| [Reddit](references/reddit.md) | `reddit-post`, `reddit-submitted`, `reddit-subreddit`, `reddit-submit`, `reddit-comment`, `reddit-upload` | Inspect posts, subreddit rules/flairs and recent submissions; submit an approved post or reply via API, or attach an image in the composer/edit form |
 
 Use Mearl extension 3.7.4 or later for video uploads. Mearl relays one local MP4 to the verified account’s editor without requiring file URL access. Confirm the upload, copy, cover and disclosure before a separate authorized submission.
 

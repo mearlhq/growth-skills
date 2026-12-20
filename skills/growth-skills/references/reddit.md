@@ -22,6 +22,14 @@ mearl growth --payload '{"command":"reddit-submit","input":{"account":"example_u
 - Optional fields: `flairId`, `flairText`, `sendReplies` (default `true`), `resubmit` (default `true`).
 - Confirm the live state afterward with `reddit-post <id>` (checks `removedByCategory` and `flair`).
 
+## Reply to a post or comment via API (public write)
+
+Only call `mearl growth reddit-comment` after the user explicitly approves the target post/comment and reply text. Pass a fullname (`t1_<commentId>` or `t3_<postId>`) or a Reddit post/comment URL in `parent`.
+
+```bash
+mearl growth --payload '{"command":"reddit-comment","input":{"account":"example_user","parent":"t1_abc1234","text":"Thanks for the feedback!"}}'
+```
+
 ## Attach an image without publishing
 
 `reddit-submit` submits text or link posts via `/api/submit`. When you need to attach an inline image in the Rich Text composer or add an image to an existing self post via `Edit Post`, use `mearl growth reddit-upload` with a JSON payload in the same Mearl session as the open Reddit form. This is a private upload that never clicks Post or Save.

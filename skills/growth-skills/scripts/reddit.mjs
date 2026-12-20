@@ -130,6 +130,42 @@ function parseSubmitInput(input) {
   return { expectedUser, subreddit, title, kind, text, url, flairId, flairText, sendReplies, resubmit };
 }
 
+function parseCommentParent(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  const fullname = /^(t[13]_[a-z0-9]{5,16})$/i.exec(trimmed);
+  if (fullname) return fullname[1].toLowerCase();
+  const commentShort = /^https?:\/\/(?:www\.|old\.|new\.)?reddit\.com\/r\/[A-Za-z0-9_]+\/comments\/[a-z0-9]+\/comment\/([a-z0-9]{5,16})(?:\/[^?#]*)?\/?(?:[?#].*)?$/i.exec(trimmed);
+  if (commentShort) return `t1_${commentShort[1].toLowerCase()}`;
+  const commentSlug = /^https?:\/\/(?:www\.|old\.|new\.)?reddit\.com\/r\/[A-Za-z0-9_]+\/comments\/[a-z0-9]+\/[^/?#]+\/([a-z0-9]{5,16})\/?(?:[?#].*)?$/i.exec(trimmed);
+  if (commentSlug) return `t1_${commentSlug[1].toLowerCase()}`;
+  const postUrl = /^https?:\/\/(?:www\.|old\.|new\.)?reddit\.com\/(?:r\/[A-Za-z0-9_]+\/)?comments\/([a-z0-9]{5,10})(?:\/[^?#]*)?\/?(?:[?#].*)?$/i.exec(trimmed);
+  if (postUrl) return `t3_${postUrl[1].toLowerCase()}`;
+  return null;
+}
+
+function parseCommentInput(input) {
+  const allowed = ['account', 'parent', 'text'];
+  if (!input || typeof input !== 'object' || Object.keys(input).some(k => !allowed.includes(k))) {
+    throw new Error('Expected account, parent (t1_/t3_ ID or URL) and text.');
+  }
+  if (typeof input.account !== 'string' || !input.account || input.account !== input.account.trim()) {
+    throw new Error('Expected an exact Reddit username in account.');
+  }
+  const expectedUser = input.account.replace(/^u\//i, '');
+  if (!/^[A-Za-z0-9_-]{3,20}$/.test(expectedUser)) {
+    throw new Error('Expected a valid Reddit username in account.');
+  }
+  const parent = parseCommentParent(input.parent);
+  if (!parent) {
+    throw new Error('Expected a valid Reddit parent fullname (t1_/t3_) or post/comment URL.');
+  }
+  if (typeof input.text !== 'string' || !input.text.trim() || input.text.length > 10000) {
+    throw new Error('Expected non-empty comment text up to 10000 characters.');
+  }
+  return { expectedUser, parent, text: input.text.trim() };
+}
+
 function countInt(value) {
   return Number.isSafeInteger(value) ? value : null;
 }
@@ -320,6 +356,66 @@ export async function submit(app, input) {
     account: signedIn,
     kind: parsed.kind,
     url: typeof data.url === 'string' ? data.url : `https://www.reddit.com/r/${parsed.subreddit}/comments/${data.id}/`,
+    published: true,
+  };
+}
+
+export async function comment(app, input) {
+  const parsed = parseCommentInput(input);
+  const me = await fetchJson(app, 'https://www.reddit.com/api/me.json');
+  const signedIn = me?.data?.name;
+  const modhash = me?.data?.modhash;
+  if (typeof signedIn !== 'string' || signedIn.toLowerCase() !== parsed.expectedUser.toLowerCase()) {
+    throw new Error('Check the signed-in Reddit account.');
+  }
+  if (typeof modhash !== 'string' || !modhash) {
+    throw new Error('Reddit session modhash is missing. Sign in again in the browser.');
+  }
+
+  const form = new URLSearchParams({
+    api_type: 'json',
+    thing_id: parsed.parent,
+    text: parsed.text,
+    uh: modhash,
+  });
+
+  const { status, body } = await app.invoke('send_request', {
+    method: 'POST',
+    url: 'https://www.reddit.com/api/comment',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-Modhash': modhash,
+    },
+    body: form.toString(),
+    withCookies: true,
+    responseType: 'auto',
+  });
+  if (status === 429) throw new Error('Reddit rate limit reached. Try again later.');
+  if (status === 403 || status === 401) throw new Error('Reddit denied access (HTTP ' + status + '). Check your browser login.');
+  if (status !== 200) throw new Error('Reddit comment failed (HTTP ' + status + ').');
+  if (!body || typeof body !== 'object' || !body.json) {
+    throw new Error('Reddit returned a non-JSON comment response.');
+  }
+
+  const errors = Array.isArray(body.json.errors) ? body.json.errors : [];
+  if (errors.length) {
+    const summary = errors
+      .map(e => (Array.isArray(e) ? e.filter(Boolean).slice(0, 2).join(': ') : String(e)))
+      .join('; ');
+    throw new Error('Reddit rejected comment: ' + summary);
+  }
+
+  const thing = body.json.data?.things?.[0]?.data;
+  const id = typeof thing?.id === 'string' && thing.id ? thing.id : null;
+  if (!id) {
+    throw new Error('Reddit comment response did not include a comment ID.');
+  }
+  return {
+    id,
+    name: typeof thing.name === 'string' ? thing.name : `t1_${id}`,
+    parent: parsed.parent,
+    account: signedIn,
+    url: typeof thing.permalink === 'string' ? 'https://www.reddit.com' + thing.permalink : null,
     published: true,
   };
 }

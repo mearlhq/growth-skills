@@ -33,6 +33,9 @@ function redditHost(options = {}) {
         if (args.url === 'https://www.reddit.com/api/submit') {
           return { status: options.submitStatus ?? 200, body: options.submitBody };
         }
+        if (args.url === 'https://www.reddit.com/api/comment') {
+          return { status: options.commentStatus ?? 200, body: options.commentBody };
+        }
         if (options.httpStatus && options.httpStatus !== 200) {
           return { status: options.httpStatus, body: options.body ?? 'error' };
         }
@@ -274,5 +277,61 @@ test('reddit-submit verifies account and modhash and posts via /api/submit', asy
   await assert.rejects(
     host['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo', text: 'a', url: 'https://example.com' }),
     /not both/,
+  );
+});
+
+test('reddit-comment parses parent ID or URL, verifies account and replies via /api/comment', async () => {
+  const host = redditHost({
+    signedIn: 'ExampleUser',
+    modhash: 'mh_reply_1',
+    commentBody: {
+      json: {
+        errors: [],
+        data: {
+          things: [{
+            data: {
+              id: 'reply123',
+              name: 't1_reply123',
+              permalink: '/r/userscripts/comments/1ynq8zv/demo/reply123/',
+            },
+          }],
+        },
+      },
+    },
+  });
+  const res = await host['reddit-comment']({
+    account: 'ExampleUser',
+    parent: 'https://www.reddit.com/r/userscripts/comments/1ynq8zv/comment/19ud3jvkut6bo/?screen_view_count=2',
+    text: 'Thanks for flagging!',
+  });
+  assert.deepEqual(res, {
+    id: 'reply123',
+    name: 't1_reply123',
+    parent: 't1_19ud3jvkut6bo',
+    account: 'ExampleUser',
+    url: 'https://www.reddit.com/r/userscripts/comments/1ynq8zv/demo/reply123/',
+    published: true,
+  });
+
+  const call = host.calls.find(c => c.args.url === 'https://www.reddit.com/api/comment');
+  assert.equal(call.args.method, 'POST');
+  assert.equal(call.args.headers['X-Modhash'], 'mh_reply_1');
+  const params = new URLSearchParams(call.args.body);
+  assert.equal(params.get('thing_id'), 't1_19ud3jvkut6bo');
+  assert.equal(params.get('text'), 'Thanks for flagging!');
+  assert.equal(params.get('uh'), 'mh_reply_1');
+
+  const apiErr = redditHost({
+    signedIn: 'ExampleUser',
+    commentBody: { json: { errors: [['RATELIMIT', 'Take a break for 5 minutes', 'ratelimit']] } },
+  });
+  await assert.rejects(
+    apiErr['reddit-comment']({ account: 'ExampleUser', parent: 't1_19ud3jvkut6bo', text: 'hi' }),
+    /RATELIMIT/,
+  );
+
+  await assert.rejects(
+    host['reddit-comment']({ account: 'ExampleUser', parent: 'invalid', text: 'hi' }),
+    /valid Reddit parent/,
   );
 });
