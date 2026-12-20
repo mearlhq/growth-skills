@@ -53,5 +53,7 @@ export default function register(app) {
 
   app.command('reddit-post <post>', input => reddit.post(app, input), 'Read a Reddit post, counters, image count and removal state by ID or URL');
   app.command('reddit-submitted <user> [limit]', input => reddit.submitted(app, input), 'List recent Reddit submissions for a user');
+  app.command('reddit-subreddit <subreddit>', input => reddit.subreddit(app, input), 'Read subreddit rules and available post flairs before posting');
+  app.command('reddit-submit', input => reddit.submit(app, input), 'Public write: submit one reviewed self or link post to a subreddit via Reddit API (JSON input)');
   app.command('reddit-upload', input => reddit.upload(app, input), 'Private upload: select one image in the checked Reddit composer or edit form, without publishing (JSON input)');
 }

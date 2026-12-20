@@ -60,7 +60,7 @@ npx @mearl/setup plugin install mearlhq/growth-skills --yes
 | [知乎](skills/growth-skills/references/zhihu.md) | `zhihu-answer` · `zhihu-comment` · `zhihu-review` · `zhihu-publish` · `zhihu-article` | 查看回答和文章数据、核对草稿，明确授权后发表评论或发布已审阅的文章 |
 | [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` · `xiaohongshu-upload` · `xiaohongshu-status` | 将视频传入发布页，核对笔记审核状态，查看发现页和主页数据 |
 | [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` · `twitter-upload` | 预填文案，将视频或 1–4 张图片传入发帖页，查询互动和嵌入状态 |
-| [Reddit](skills/growth-skills/references/reddit.md) | `reddit-post` · `reddit-submitted` · `reddit-upload` | 查询帖子数据、配图数与风控状态，查看近期发帖记录，向发帖/编辑页传入图片 |
+| [Reddit](skills/growth-skills/references/reddit.md) | `reddit-post` · `reddit-submitted` · `reddit-subreddit` · `reddit-submit` · `reddit-upload` | 查询帖子数据与风控状态、版规与 Flair、近期发帖记录，明确授权后通过接口发帖，或向发帖/编辑页传入图片 |
 
 ## 进阶说明
 

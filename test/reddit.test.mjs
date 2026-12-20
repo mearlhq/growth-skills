@@ -14,7 +14,24 @@ function redditHost(options = {}) {
       calls.push({ action, args });
       if (action === 'send_request') {
         if (args.url === 'https://www.reddit.com/api/me.json') {
-          return { status: 200, body: { data: { name: options.signedIn ?? 'ExampleUser' } } };
+          return {
+            status: 200,
+            body: {
+              data: {
+                name: options.signedIn ?? 'ExampleUser',
+                modhash: options.modhash === undefined ? 'mh_test_token' : options.modhash,
+              },
+            },
+          };
+        }
+        if (args.url.endsWith('/about/rules.json')) {
+          return { status: options.rulesStatus ?? 200, body: options.rulesBody ?? { rules: [] } };
+        }
+        if (args.url.endsWith('/api/link_flair_v2.json')) {
+          return { status: options.flairsStatus ?? 200, body: options.flairsBody ?? [] };
+        }
+        if (args.url === 'https://www.reddit.com/api/submit') {
+          return { status: options.submitStatus ?? 200, body: options.submitBody };
         }
         if (options.httpStatus && options.httpStatus !== 200) {
           return { status: options.httpStatus, body: options.body ?? 'error' };
@@ -155,4 +172,107 @@ test('reddit-upload checks account and composer and stages a local image without
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('reddit-subreddit reads rules and flairs and degrades gracefully when flairs are restricted', async () => {
+  const host = redditHost({
+    rulesBody: {
+      rules: [
+        { short_name: 'All posts should be about Chrome Extensions', kind: 'all', description: 'Stay on topic.' },
+      ],
+    },
+    flairsBody: [
+      { id: 'flair-1', text: 'Self Promotion', mod_only: false, text_editable: false },
+    ],
+  });
+  const res = await host['reddit-subreddit']({ subreddit: 'https://www.reddit.com/r/chrome_extensions/submit' });
+  assert.deepEqual(res, {
+    subreddit: 'chrome_extensions',
+    rules: [
+      { shortName: 'All posts should be about Chrome Extensions', kind: 'all', description: 'Stay on topic.' },
+    ],
+    flairs: [
+      { id: 'flair-1', text: 'Self Promotion', modOnly: false, editable: false },
+    ],
+  });
+
+  const restricted = redditHost({
+    rulesBody: { rules: [] },
+    flairsStatus: 403,
+    flairsBody: { message: 'Forbidden' },
+  });
+  const resRestricted = await restricted['reddit-subreddit']({ subreddit: 'r/userscripts' });
+  assert.deepEqual(resRestricted, { subreddit: 'userscripts', rules: [], flairs: [] });
+
+  await assert.rejects(host['reddit-subreddit']({ subreddit: 'not valid!' }), /valid subreddit/);
+});
+
+test('reddit-submit verifies account and modhash and posts via /api/submit', async () => {
+  const host = redditHost({
+    signedIn: 'ExampleUser',
+    modhash: 'mh_12345',
+    submitBody: {
+      json: {
+        errors: [],
+        data: {
+          id: '1yp4kx5',
+          name: 't3_1yp4kx5',
+          url: 'https://www.reddit.com/r/chrome_extensions/comments/1yp4kx5/demo/',
+        },
+      },
+    },
+  });
+  const res = await host['reddit-submit']({
+    account: 'u/ExampleUser',
+    subreddit: 'r/chrome_extensions',
+    title: 'Demo MV3 Extension',
+    text: 'Body markdown with `@match`',
+    flairId: 'flair-1',
+  });
+  assert.deepEqual(res, {
+    id: '1yp4kx5',
+    name: 't3_1yp4kx5',
+    subreddit: 'chrome_extensions',
+    account: 'ExampleUser',
+    kind: 'self',
+    url: 'https://www.reddit.com/r/chrome_extensions/comments/1yp4kx5/demo/',
+    published: true,
+  });
+
+  const submitCall = host.calls.find(c => c.args.url === 'https://www.reddit.com/api/submit');
+  assert.equal(submitCall.args.method, 'POST');
+  assert.equal(submitCall.args.withCookies, true);
+  assert.equal(submitCall.args.headers['X-Modhash'], 'mh_12345');
+  const params = new URLSearchParams(submitCall.args.body);
+  assert.equal(params.get('sr'), 'chrome_extensions');
+  assert.equal(params.get('kind'), 'self');
+  assert.equal(params.get('flair_id'), 'flair-1');
+  assert.equal(params.get('uh'), 'mh_12345');
+  assert.equal(params.get('text'), 'Body markdown with `@match`');
+
+  const apiErr = redditHost({
+    signedIn: 'ExampleUser',
+    submitBody: { json: { errors: [['FLAIR_REQUIRED', 'Your post must contain post flair', 'flair_id']] } },
+  });
+  await assert.rejects(
+    apiErr['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
+    /FLAIR_REQUIRED/,
+  );
+
+  const wrongUser = redditHost({ signedIn: 'OtherUser' });
+  await assert.rejects(
+    wrongUser['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
+    /signed-in Reddit account/,
+  );
+
+  const noModhash = redditHost({ signedIn: 'ExampleUser', modhash: '' });
+  await assert.rejects(
+    noModhash['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
+    /modhash/,
+  );
+
+  await assert.rejects(
+    host['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo', text: 'a', url: 'https://example.com' }),
+    /not both/,
+  );
 });

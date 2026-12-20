@@ -24,6 +24,24 @@ function parsePostTarget(input) {
   throw new Error('Expected a Reddit post ID or post URL.');
 }
 
+function parseSubredditName(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  const urlMatch = /^https?:\/\/(?:www\.|old\.|new\.)?reddit\.com\/r\/([A-Za-z0-9_]{2,21})(?:\/.*)?$/i.exec(trimmed);
+  if (urlMatch) return urlMatch[1];
+  const nameMatch = /^(?:r\/)?([A-Za-z0-9_]{2,21})$/i.exec(trimmed);
+  return nameMatch ? nameMatch[1] : null;
+}
+
+function parseSubredditTarget(input) {
+  if (Object.keys(input || {}).length !== 1) {
+    throw new Error('Expected a subreddit name or URL.');
+  }
+  const subreddit = parseSubredditName(input?.subreddit);
+  if (!subreddit) throw new Error('Expected a valid subreddit name or URL.');
+  return { subreddit };
+}
+
 function parseUserTarget(input) {
   const keys = Object.keys(input || {});
   if (keys.some(k => !['user', 'limit'].includes(k)) || typeof input?.user !== 'string') {
@@ -44,6 +62,72 @@ function parseUserTarget(input) {
     limit = n;
   }
   return { user, limit };
+}
+
+function parseSubmitInput(input) {
+  const allowed = ['account', 'subreddit', 'title', 'text', 'url', 'flairId', 'flairText', 'sendReplies', 'resubmit'];
+  if (!input || typeof input !== 'object' || Object.keys(input).some(k => !allowed.includes(k))) {
+    throw new Error('Expected account, subreddit, title and optional text/url/flair fields.');
+  }
+  if (typeof input.account !== 'string' || !input.account || input.account !== input.account.trim()) {
+    throw new Error('Expected an exact Reddit username in account.');
+  }
+  const expectedUser = input.account.replace(/^u\//i, '');
+  if (!/^[A-Za-z0-9_-]{3,20}$/.test(expectedUser)) {
+    throw new Error('Expected a valid Reddit username in account.');
+  }
+  const subreddit = parseSubredditName(input.subreddit);
+  if (!subreddit) {
+    throw new Error('Expected a valid subreddit name or URL.');
+  }
+  if (typeof input.title !== 'string' || !input.title.trim() || input.title.trim().length > 300) {
+    throw new Error('Expected a non-empty title up to 300 characters.');
+  }
+  const title = input.title.trim();
+
+  const hasText = input.text !== undefined;
+  const hasUrl = input.url !== undefined;
+  if (hasText && hasUrl) {
+    throw new Error('Pass either text (self post) or url (link post), not both.');
+  }
+
+  let kind = 'self';
+  let text = '';
+  let url = null;
+  if (hasUrl) {
+    if (typeof input.url !== 'string' || !/^https?:\/\/\S+$/i.test(input.url.trim())) {
+      throw new Error('Expected a valid http(s) URL for link posts.');
+    }
+    kind = 'link';
+    url = input.url.trim();
+  } else if (hasText) {
+    if (typeof input.text !== 'string') {
+      throw new Error('Expected text to be a string.');
+    }
+    text = input.text;
+  }
+
+  let flairId = null;
+  if (input.flairId !== undefined) {
+    if (typeof input.flairId !== 'string' || !input.flairId.trim()) {
+      throw new Error('Expected flairId to be a non-empty string.');
+    }
+    flairId = input.flairId.trim();
+  }
+  let flairText = null;
+  if (input.flairText !== undefined) {
+    if (typeof input.flairText !== 'string' || input.flairText.trim().length > 64) {
+      throw new Error('Expected flairText to be a string up to 64 characters.');
+    }
+    flairText = input.flairText.trim();
+  }
+  const sendReplies = input.sendReplies === undefined ? true : input.sendReplies;
+  const resubmit = input.resubmit === undefined ? true : input.resubmit;
+  if (typeof sendReplies !== 'boolean' || typeof resubmit !== 'boolean') {
+    throw new Error('Expected sendReplies and resubmit to be booleans.');
+  }
+
+  return { expectedUser, subreddit, title, kind, text, url, flairId, flairText, sendReplies, resubmit };
 }
 
 function countInt(value) {
@@ -133,6 +217,111 @@ export async function submitted(app, input) {
       removedByCategory: typeof d.removed_by_category === 'string' ? d.removed_by_category : null,
     }));
   return { user, count: posts.length, posts };
+}
+
+export async function subreddit(app, input) {
+  const { subreddit: name } = parseSubredditTarget(input);
+  const rulesBody = await fetchJson(app, `https://www.reddit.com/r/${name}/about/rules.json`);
+  const rules = Array.isArray(rulesBody?.rules)
+    ? rulesBody.rules.map(r => ({
+        shortName: typeof r?.short_name === 'string' ? r.short_name.trim() : null,
+        kind: typeof r?.kind === 'string' ? r.kind : null,
+        description: typeof r?.description === 'string' ? r.description.trim() : '',
+      }))
+    : [];
+
+  let flairs = [];
+  const flairRes = await app.invoke('send_request', {
+    method: 'GET',
+    url: `https://www.reddit.com/r/${name}/api/link_flair_v2.json`,
+    withCookies: true,
+    responseType: 'auto',
+  });
+  if (flairRes.status === 200 && Array.isArray(flairRes.body)) {
+    flairs = flairRes.body
+      .filter(f => f && typeof f.id === 'string' && typeof f.text === 'string')
+      .map(f => ({
+        id: f.id,
+        text: f.text.trim(),
+        modOnly: Boolean(f.mod_only),
+        editable: Boolean(f.text_editable),
+      }));
+  } else if (flairRes.status === 429) {
+    throw new Error('Reddit rate limit reached. Try again later.');
+  }
+
+  return { subreddit: name, rules, flairs };
+}
+
+export async function submit(app, input) {
+  const parsed = parseSubmitInput(input);
+  const me = await fetchJson(app, 'https://www.reddit.com/api/me.json');
+  const signedIn = me?.data?.name;
+  const modhash = me?.data?.modhash;
+  if (typeof signedIn !== 'string' || signedIn.toLowerCase() !== parsed.expectedUser.toLowerCase()) {
+    throw new Error('Check the signed-in Reddit account.');
+  }
+  if (typeof modhash !== 'string' || !modhash) {
+    throw new Error('Reddit session modhash is missing. Sign in again in the browser.');
+  }
+
+  const form = new URLSearchParams({
+    api_type: 'json',
+    kind: parsed.kind,
+    sr: parsed.subreddit,
+    title: parsed.title,
+    resubmit: String(parsed.resubmit),
+    sendreplies: String(parsed.sendReplies),
+    uh: modhash,
+  });
+  if (parsed.kind === 'link') {
+    form.set('url', parsed.url);
+  } else {
+    form.set('text', parsed.text);
+  }
+  if (parsed.flairId) form.set('flair_id', parsed.flairId);
+  if (parsed.flairText) form.set('flair_text', parsed.flairText);
+
+  const { status, body } = await app.invoke('send_request', {
+    method: 'POST',
+    url: 'https://www.reddit.com/api/submit',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-Modhash': modhash,
+    },
+    body: form.toString(),
+    withCookies: true,
+    responseType: 'auto',
+  });
+  if (status === 429) throw new Error('Reddit rate limit reached. Try again later.');
+  if (status === 403 || status === 401) throw new Error('Reddit denied access (HTTP ' + status + '). Check your browser login.');
+  if (status !== 200) throw new Error('Reddit submit failed (HTTP ' + status + ').');
+  if (!body || typeof body !== 'object' || !body.json) {
+    throw new Error('Reddit returned a non-JSON submit response.');
+  }
+
+  const errors = Array.isArray(body.json.errors) ? body.json.errors : [];
+  if (errors.length) {
+    const summary = errors
+      .map(e => (Array.isArray(e) ? e.filter(Boolean).slice(0, 2).join(': ') : String(e)))
+      .join('; ');
+    throw new Error('Reddit rejected submission: ' + summary);
+  }
+
+  const data = body.json.data;
+  if (!data || typeof data.id !== 'string' || !data.id) {
+    throw new Error('Reddit submit response did not include a post ID.');
+  }
+
+  return {
+    id: data.id,
+    name: typeof data.name === 'string' ? data.name : `t3_${data.id}`,
+    subreddit: parsed.subreddit,
+    account: signedIn,
+    kind: parsed.kind,
+    url: typeof data.url === 'string' ? data.url : `https://www.reddit.com/r/${parsed.subreddit}/comments/${data.id}/`,
+    published: true,
+  };
 }
 
 function inspectComposer() {
