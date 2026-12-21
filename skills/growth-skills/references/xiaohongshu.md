@@ -15,7 +15,7 @@ The profile lookup uses the connected browser’s Xiaohongshu session. If the si
 Use `mearl growth xiaohongshu upload` with a JSON payload in the same Mearl session as the inspected editor. This is a private upload. Select only a file the user has authorized for this account.
 
 ```bash
-mearl growth --payload '{"command":"xiaohongshu","input":{"action":"upload","tabId":123,"account":"Example","filePath":"/absolute/path/demo.mp4"}}'
+mearl growth --payload '{"command":"xiaohongshu","input":{"operation":"upload","tabId":123,"account":"Example","filePath":"/absolute/path/demo.mp4"}}'
 ```
 
 A `file-selected` result means the browser accepted the file selection. Check the live editor for progress or errors before retrying. The command never clicks Publish.
@@ -31,7 +31,7 @@ Check the filename, cover, title, text, disclosure, visibility and schedule. Aft
 Run `mearl growth xiaohongshu status` through the JSON interface in a connected [note manager](https://creator.xiaohongshu.com/new/note-manager) tab. Settle the filter and wait for the row to load first. Use a numeric tab ID and the exact displayed name, title and time.
 
 ```bash
-mearl growth --payload '{"command":"xiaohongshu","input":{"action":"status","tabId":123,"account":"Example","title":"Demo","time":"2026-01-01 12:00"}}'
+mearl growth --payload '{"command":"xiaohongshu","input":{"operation":"status","tabId":123,"account":"Example","title":"Demo","time":"2026-01-01 12:00"}}'
 ```
 
 The command only reads the current view. It checks a unique match. Review tags give `pending` or `rejected`. Confirm `published` in the 已发布 filter. A row without a clear status elsewhere yields `unknown`. The creator's own profile can include pending notes. Never infer public visibility from profile counters.

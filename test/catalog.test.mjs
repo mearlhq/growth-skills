@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { sep } from 'node:path';
-import register, { commandActions, name } from '../skills/growth-skills/scripts/main.mjs';
+import register, { commandOperations, name } from '../skills/growth-skills/scripts/main.mjs';
 import { plugin } from '../test-support/fake-host.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -19,13 +19,13 @@ test('one installable Skill and one Mearl entry cover all platforms', async () =
   assert.equal(name, 'growth');
 });
 
-test('one command per site plus campaign, with all actions documented', async () => {
+test('one command per site plus campaign, with all operations documented', async () => {
   const commands = new Set();
   register({
     command(signature, handler) {
       const [key, ...rest] = signature.split(' ');
       assert.equal(typeof handler, 'function');
-      assert.deepEqual(rest, ['<action>', '[args...]'], 'expected unified signature for ' + key);
+      assert.deepEqual(rest, ['<operation>', '[args...]'], 'expected unified signature for ' + key);
       assert.ok(!commands.has(key), 'duplicate command ' + key);
       commands.add(key);
     },
@@ -33,7 +33,7 @@ test('one command per site plus campaign, with all actions documented', async ()
   const references = (await readdir(new URL('references/', skill))).filter(file => file.endsWith('.md'));
   const expectedCommands = new Set(references.map(file => file.slice(0, -3)));
   assert.deepEqual(commands, expectedCommands);
-  assert.deepEqual(new Set(Object.keys(commandActions)), commands);
+  assert.deepEqual(new Set(Object.keys(commandOperations)), commands);
 
   const platforms = references.filter(file => file !== 'campaign.md');
   const index = await read(new URL('SKILL.md', skill));
@@ -53,35 +53,35 @@ test('one command per site plus campaign, with all actions documented', async ()
     const cmd = ref.slice(0, -3);
     const text = await read(new URL('references/' + ref, skill));
     const cliMatches = [...text.matchAll(new RegExp(`mearl growth ${cmd} ([a-z][a-z0-9-]*)`, 'g'))];
-    const jsonMatches = [...text.matchAll(new RegExp(`"command":"${cmd}","input":\\{"action":"([a-z][a-z0-9-]*)"`, 'g'))];
+    const jsonMatches = [...text.matchAll(new RegExp(`"command":"${cmd}","input":\\{"operation":"([a-z][a-z0-9-]*)"`, 'g'))];
     const documented = new Set([...cliMatches.map(m => m[1]), ...jsonMatches.map(m => m[1])]);
-    assert.deepEqual(documented, new Set(commandActions[cmd]), 'actions documented in ' + ref);
-    for (const action of commandActions[cmd]) {
+    assert.deepEqual(documented, new Set(commandOperations[cmd]), 'operations documented in ' + ref);
+    for (const operation of commandOperations[cmd]) {
       for (const guide of [index, ...readmes]) {
-        assert.ok(guide.includes('`' + action + '`') || guide.includes('`' + cmd + ' ' + action + '`'), `${cmd} ${action}`);
+        assert.ok(guide.includes('`' + operation + '`') || guide.includes('`' + cmd + ' ' + operation + '`'), `${cmd} ${operation}`);
       }
     }
   }
 });
 
-test('command dispatcher maps positional args and rejects invalid actions or duplicate args', () => {
+test('command dispatcher maps positional args and rejects invalid operations or duplicate args', () => {
   const api = plugin();
   const res = api.campaign({
-    action: 'link',
+    operation: 'link',
     args: ['https://example.org/try', 'juejin', 'spring-launch', 'community', 'tutorial'],
   });
   assert.equal(new URL(res.url).searchParams.get('utm_content'), 'tutorial');
 
   const mixed = api.campaign({
-    action: 'link',
+    operation: 'link',
     args: ['https://example.org/try', 'juejin', 'spring-launch'],
     content: 'demo',
   });
   assert.equal(new URL(mixed.url).searchParams.get('utm_content'), 'demo');
 
-  assert.throws(() => api.v2ex({ action: 'unknown' }), /Unknown v2ex action/);
-  assert.throws(() => api.v2ex({ action: 'node', args: ['create', 'extra'] }), /Too many positional/);
-  assert.throws(() => api.v2ex({ action: 'node', args: ['create'], node: 'other' }), /Duplicate argument: node/);
-  assert.throws(() => api.campaign({ action: 'report', args: ['unexpected'] }), /Too many positional/);
+  assert.throws(() => api.v2ex({ operation: 'unknown' }), /Unknown v2ex operation/);
+  assert.throws(() => api.v2ex({ operation: 'node', args: ['create', 'extra'] }), /Too many positional/);
+  assert.throws(() => api.v2ex({ operation: 'node', args: ['create'], node: 'other' }), /Duplicate argument: node/);
+  assert.throws(() => api.campaign({ operation: 'report', args: ['unexpected'] }), /Too many positional/);
   assert.throws(() => api.v2ex(null), /input object/);
 });

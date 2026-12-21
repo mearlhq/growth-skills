@@ -59,7 +59,7 @@ const sites = [
 
 for (const [key, url, account] of sites) {
   const command = key + ' upload';
-  const data = { action: 'upload', ...input, account };
+  const data = { operation: 'upload', ...input, account };
   test(command + ' relays one local MP4 through Mearl without publishing', async () => {
     const host = editor(url);
     assert.deepEqual(await host[key](data), { tabId: 12, status: 'file-selected', published: false });
@@ -88,7 +88,7 @@ for (const [key, url, account] of sites) {
 
 test('twitter upload refuses intent resets and previously attached media', async () => {
   for (const host of [editor('https://x.com/intent/post'), editor(sites[0][1], { attached: true })]) {
-    await assert.rejects(host.twitter({ action: 'upload', ...input, account: '@demo' }), /editor/);
+    await assert.rejects(host.twitter({ operation: 'upload', ...input, account: '@demo' }), /editor/);
     assert.deepEqual(host.calls, ['page_eval']);
   }
 });
@@ -96,19 +96,19 @@ test('twitter upload refuses intent resets and previously attached media', async
 test('twitter upload also stages 1-4 local images without publishing', async () => {
   const host = editor(sites[0][1]);
   assert.deepEqual(
-    await host.twitter({ action: 'upload', tabId: 12, account: '@demo', filePaths: ['/tmp/a.jpg', '/tmp/b.png'] }),
+    await host.twitter({ operation: 'upload', tabId: 12, account: '@demo', filePaths: ['/tmp/a.jpg', '/tmp/b.png'] }),
     { tabId: 12, status: 'file-selected', fileCount: 2, published: false },
   );
   assert.deepEqual(host.uploads[0].files, [{ filePath: '/tmp/a.jpg' }, { filePath: '/tmp/b.png' }]);
 
   const single = editor(sites[0][1]);
   assert.deepEqual(
-    await single.twitter({ action: 'upload', tabId: 12, account: '@demo', filePath: '/tmp/cover.webp' }),
+    await single.twitter({ operation: 'upload', tabId: 12, account: '@demo', filePath: '/tmp/cover.webp' }),
     { tabId: 12, status: 'file-selected', fileCount: 1, published: false },
   );
 
   await assert.rejects(
-    editor(sites[0][1]).twitter({ action: 'upload', tabId: 12, account: '@demo', filePaths: ['/tmp/1.jpg', '/tmp/2.jpg', '/tmp/3.jpg', '/tmp/4.jpg', '/tmp/5.jpg'] }),
+    editor(sites[0][1]).twitter({ operation: 'upload', tabId: 12, account: '@demo', filePaths: ['/tmp/1.jpg', '/tmp/2.jpg', '/tmp/3.jpg', '/tmp/4.jpg', '/tmp/5.jpg'] }),
     /1-4 image/,
   );
 });
@@ -116,7 +116,7 @@ test('twitter upload also stages 1-4 local images without publishing', async () 
 test('xiaohongshu status requires a unique visible note and explicit publication evidence', async () => {
   const status = (options, extra) => {
     const host = editor('https://creator.xiaohongshu.com/new/note-manager', options);
-    return host.xiaohongshu({ action: 'status', tabId: 1, title: 'Test', time: '2026-01-01 12:00', account: 'Demo', ...extra });
+    return host.xiaohongshu({ operation: 'status', tabId: 1, title: 'Test', time: '2026-01-01 12:00', account: 'Demo', ...extra });
   };
   for (const [opts, expected] of [[{}, 'unknown'], [{ tag: '审核中' }, 'pending'], [{ tag: '未通过' }, 'rejected'],
     [{ filter: '已发布' }, 'published'], [{ filter: '已发布', tag: '审核中' }, 'pending']]) {

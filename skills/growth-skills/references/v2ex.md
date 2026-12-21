@@ -6,8 +6,8 @@
 For structured input, the matching calls are
 
 ```bash
-mearl growth --payload '{"command":"v2ex","input":{"action":"topic","topic":"1"}}'
-mearl growth --payload '{"command":"v2ex","input":{"action":"node","node":"create"}}'
+mearl growth --payload '{"command":"v2ex","input":{"operation":"topic","topic":"1"}}'
+mearl growth --payload '{"command":"v2ex","input":{"operation":"node","node":"create"}}'
 ```
 
 ## Interpret results

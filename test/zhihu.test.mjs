@@ -29,8 +29,8 @@ function articleHost() {
     },
   });
   return { api, actions, draft, article, async prepare() {
-    const { url, account, revision } = await api.zhihu({ action: 'review', tabId: '7' });
-    return { action: 'publish', url, account, revision, tabId: 7 };
+    const { url, account, revision } = await api.zhihu({ operation: 'review', tabId: '7' });
+    return { operation: 'publish', url, account, revision, tabId: 7 };
   } };
 }
 
@@ -49,7 +49,7 @@ test('article publication waits for navigation, checks the permalink and allows 
   const { api, article, prepare, actions } = articleHost();
   assert.deepEqual(await api.zhihu(await prepare()), { url: article.url, status: 'visible-to-account' });
   assert.deepEqual(actions, ['page_eval', 'page_eval', 'page_click', 'page_wait', 'page_eval']);
-  const post = await api.zhihu({ action: 'article', tabId: '7' });
+  const post = await api.zhihu({ operation: 'article', tabId: '7' });
   assert.equal(post.id, '1234567890123456789');
   assert.equal(post.upvotes, 0);
   assert.equal(post.comments, null);
@@ -108,37 +108,37 @@ function host(options = {}) {
 
 test('read only the requested answer and keep large IDs and unavailable counters intact', async () => {
   const api = host();
-  const result = await api.zhihu({ action: 'answer', tabId: '17' });
+  const result = await api.zhihu({ operation: 'answer', tabId: '17' });
   assert.deepEqual(result, { id: '9876543210123456789', title: 'Demo question', author: input.author,
     url, account: input.account, upvotes: 19, favorites: 7, comments: 42 });
   assert.deepEqual(api.clicks, []);
   const after = await host({ page: { trigger: '收起评论', panelCount: '43 条评论', saved: '收藏',
-    votes: '赞同 1.2 万' } }).zhihu({ action: 'answer', tabId: 17 });
-  assert.deepEqual(api.campaign({ action: 'delta', before: result, after }).change,
+    votes: '赞同 1.2 万' } }).zhihu({ operation: 'answer', tabId: 17 });
+  assert.deepEqual(api.campaign({ operation: 'delta', before: result, after }).change,
     { comments: 1, favorites: null, upvotes: null });
-  await assert.rejects(host({ page: { matched: false } }).zhihu({ action: 'answer', tabId: 17 }), /canonical/);
-  await assert.rejects(api.zhihu({ action: 'answer', tabId: 'xyz' }), /tabId/);
+  await assert.rejects(host({ page: { matched: false } }).zhihu({ operation: 'answer', tabId: 17 }), /canonical/);
+  await assert.rejects(api.zhihu({ operation: 'answer', tabId: 'xyz' }), /tabId/);
 });
 
 test('wrong account, target, editor state and ambiguous text block submission', async () => {
   for (const change of [{ author: 'Another' }, { url: url + '0' }, { account: '' },
     { text: '<p>bad</p>' }, { account: 'Someone else' }, { text: 'a\nb' }, { extra: true }]) {
     const api = host();
-    await assert.rejects(api.zhihu({ action: 'comment', ...input, ...change }));
+    await assert.rejects(api.zhihu({ operation: 'comment', ...input, ...change }));
     assert.deepEqual(api.clicks, []);
   }
   for (const options of [{ denied: true }, { occupied: true }, { stale: true }, { page: { editor: true } }]) {
     const api = host(options);
-    await assert.rejects(api.zhihu({ action: 'comment', ...input }));
+    await assert.rejects(api.zhihu({ operation: 'comment', ...input }));
     assert.ok(!api.clicks.includes('发布'));
   }
 });
 
 test('one top-level comment checks receipt and visibility, with distinct moderation state', async () => {
   const api = host();
-  assert.deepEqual(await api.zhihu({ action: 'comment', ...input }), { url, commentId: '98765', status: 'visible-to-account' });
+  assert.deepEqual(await api.zhihu({ operation: 'comment', ...input }), { url, commentId: '98765', status: 'visible-to-account' });
   assert.deepEqual(api.clicks, ['42 条评论', '发布']);
-  const pending = await host({ receipt: { reviewing: true } }).zhihu({ action: 'comment', ...input });
+  const pending = await host({ receipt: { reviewing: true } }).zhihu({ operation: 'comment', ...input });
   assert.equal(pending.status, 'pending-or-collapsed');
 });
 
@@ -147,7 +147,7 @@ test('a rejected, timed out, mismatched or unverified comment never triggers a r
     { receipt: { author: { name: 'other' } } }, { receipt: { reply_comment_id: '2' } },
     { receipt: { content: 'other' } }, { receipt: { is_delete: true } }]) {
     const api = host(options);
-    await assert.rejects(api.zhihu({ action: 'comment', ...input }), error => {
+    await assert.rejects(api.zhihu({ operation: 'comment', ...input }), error => {
       assert.match(error.message, /unconfirmed/);
       assert.doesNotMatch(error.message, /sensitive/);
       return true;

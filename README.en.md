@@ -51,7 +51,7 @@ Ask **Claude Code, Codex, Antigravity, WorkBuddy**, or any Mearl-connected agent
 
 ## Platforms
 
-| Platform | Command | Actions | Use for |
+| Platform | Command | Operations | Use for |
 | --- | --- | --- | --- |
 | [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex` | `topic` · `node` | Topic reply counts and recent topics in a node |
 | [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do` | `topic` · `feed` | Topic views, likes and post totals, latest and hot feeds |
@@ -74,7 +74,7 @@ Ask **Claude Code, Codex, Antigravity, WorkBuddy**, or any Mearl-connected agent
 ```bash
 mearl growth --help
 mearl growth campaign link https://example.org/try juejin spring-launch community tutorial
-mearl growth --payload '{"command":"campaign","input":{"action":"report","campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
+mearl growth --payload '{"command":"campaign","input":{"operation":"report","campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
 ```
 
 See the [campaign guide](skills/growth-skills/references/campaign.md).

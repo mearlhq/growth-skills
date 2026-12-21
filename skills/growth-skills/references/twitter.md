@@ -18,8 +18,8 @@ The stats command depends on the public page format. If X removes the embedded d
 Use `mearl growth twitter upload` with a JSON payload in the same Mearl session as the inspected editor. This is a private upload. Select only files the user has authorized for this account. Supports one local `.mp4` video (`filePath`) or 1–4 local images (`filePath` or `filePaths`, `.jpg`/`.jpeg`/`.png`/`.webp`/`.gif`).
 
 ```bash
-mearl growth --payload '{"command":"twitter","input":{"action":"upload","tabId":123,"account":"@example","filePath":"/absolute/path/demo.mp4"}}'
-mearl growth --payload '{"command":"twitter","input":{"action":"upload","tabId":123,"account":"@example","filePaths":["/absolute/path/cover.jpg"]}}'
+mearl growth --payload '{"command":"twitter","input":{"operation":"upload","tabId":123,"account":"@example","filePath":"/absolute/path/demo.mp4"}}'
+mearl growth --payload '{"command":"twitter","input":{"operation":"upload","tabId":123,"account":"@example","filePaths":["/absolute/path/cover.jpg"]}}'
 ```
 
 A `file-selected` result means the browser accepted the file selection. Check the live editor for progress or errors before retrying. The command never clicks Publish.

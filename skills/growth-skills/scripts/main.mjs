@@ -12,23 +12,23 @@ import * as zhihu from './zhihu.mjs';
 export const name = 'growth';
 export const description = 'Promote products and measure campaign results across platforms';
 
-function dispatch(command, actions, input) {
+function dispatch(command, operations, input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new Error(`Expected an input object for ${command}.`);
   }
-  const { action, args, ...rest } = input;
-  const spec = typeof action === 'string' && Object.hasOwn(actions, action) ? actions[action] : null;
+  const { operation, args, ...rest } = input;
+  const spec = typeof operation === 'string' && Object.hasOwn(operations, operation) ? operations[operation] : null;
   if (!spec) {
-    const allowed = Object.keys(actions).join(', ');
-    throw new Error(`Unknown ${command} action${action ? ': ' + action : ''}. Expected one of: ${allowed}.`);
+    const allowed = Object.keys(operations).join(', ');
+    throw new Error(`Unknown ${command} operation${operation ? ': ' + operation : ''}. Expected one of: ${allowed}.`);
   }
   const params = spec.params ?? [];
   if (args !== undefined) {
     if (!Array.isArray(args)) {
-      throw new Error(`Expected args to be an array for ${command} ${action}.`);
+      throw new Error(`Expected args to be an array for ${command} ${operation}.`);
     }
     if (args.length > params.length) {
-      throw new Error(`Too many positional arguments for ${command} ${action}.`);
+      throw new Error(`Too many positional arguments for ${command} ${operation}.`);
     }
     for (let i = 0; i < args.length; i += 1) {
       const key = params[i];
@@ -41,7 +41,7 @@ function dispatch(command, actions, input) {
   return spec.run(rest);
 }
 
-export const commandActions = {
+export const commandOperations = {
   campaign: ['link', 'delta', 'report'],
   v2ex: ['topic', 'node'],
   'linux-do': ['topic', 'feed'],
@@ -54,8 +54,8 @@ export const commandActions = {
 };
 
 export default function register(app) {
-  const add = (command, actions, help) => {
-    app.command(`${command} <action> [args...]`, input => dispatch(command, actions, input), help);
+  const add = (command, operations, help) => {
+    app.command(`${command} <operation> [args...]`, input => dispatch(command, operations, input), help);
   };
 
   add('campaign', {

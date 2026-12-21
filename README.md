@@ -51,7 +51,7 @@ npx @mearl/setup plugin install mearlhq/growth-skills --yes
 
 ## 平台能力
 
-| 平台 | 命令 | 操作（`<action>`） | 用途 |
+| 平台 | 命令 | 操作（`<operation>`） | 用途 |
 | --- | --- | --- | --- |
 | [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex` | `topic` · `node` | 单帖回复数、节点近期主题 |
 | [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do` | `topic` · `feed` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
@@ -74,7 +74,7 @@ npx @mearl/setup plugin install mearlhq/growth-skills --yes
 ```bash
 mearl growth --help
 mearl growth campaign link https://example.org/try juejin spring-launch community tutorial
-mearl growth --payload '{"command":"campaign","input":{"action":"report","campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
+mearl growth --payload '{"command":"campaign","input":{"operation":"report","campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
 ```
 
 详见[推广与分析指南](skills/growth-skills/references/campaign.md)。

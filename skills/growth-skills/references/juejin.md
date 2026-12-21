@@ -10,14 +10,14 @@ Both commands return `items` with article IDs, titles, article and author links,
 Use `mearl growth juejin options JavaScript` to get categories and a sample of matching tags. Use the returned IDs as strings. Supply the title, Markdown, summary, one category and one to three relevant tags to `mearl growth juejin preview` using a JSON payload. This local example uses fictional IDs.
 
 ```bash
-mearl growth --payload '{"command":"juejin","input":{"action":"preview","title":"A faster way to review changes","markdown":"## Try it\n\nCompare two sample builds.","summary":"A short walkthrough","categoryId":"10","tagIds":["12"]}}'
+mearl growth --payload '{"command":"juejin","input":{"operation":"preview","title":"A faster way to review changes","markdown":"## Try it\n\nCompare two sample builds.","summary":"A short walkthrough","categoryId":"10","tagIds":["12"]}}'
 ```
 
 The preview stays local. `mearl growth juejin account` reads the signed-in author's account ID and name. Verify that the account is the intended destination. Do not print account details in public reports.
 
 ## Private draft and public submission
 
-**Experimental.** Creation and publication have passed simulated tests only. The following two write commands send real requests when invoked. Never use them to test connectivity. Prefer `mearl growth --payload-file <path>` for private input files outside this repository. The envelope is `{"command":"juejin","input":{"action":"...",...}}`.
+**Experimental.** Creation and publication have passed simulated tests only. The following two write commands send real requests when invoked. Never use them to test connectivity. Prefer `mearl growth --payload-file <path>` for private input files outside this repository. The envelope is `{"command":"juejin","input":{"operation":"...",...}}`.
 
 1. Only if the user asks to save a private draft, use `mearl growth juejin draft` via the JSON envelope. Send the preview input plus `account`. The command checks existing titles, submits once and reads back the content. It returns a draft ID on a matching result. It does not publish.
 2. Use `mearl growth juejin review <account> <draftId>` to inspect the exact content and revision. This authenticated read can return private Markdown. Verify the destination, body, links, tags and cover. A linked article is ineligible for new publication.
