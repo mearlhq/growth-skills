@@ -172,7 +172,7 @@ export async function publish(app, input) {
   fields(input, ['account', 'draftId', 'revision']);
   const draftId = id(input.draftId);
   if (typeof input.revision !== 'string' || !/^[a-f0-9]{64}$/.test(input.revision)) {
-    throw new Error('Use the revision from juejin-review.');
+    throw new Error('Use the revision from juejin review.');
   }
   await verifyAccount(app, input.account);
   const draft = await detail(app, input.account, draftId);

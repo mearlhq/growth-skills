@@ -10,7 +10,7 @@ All platforms ship together in [one Skill](skills/growth-skills/SKILL.md). Follo
 | --- | --- |
 | `skills/growth-skills/SKILL.md` | Add the platform and its commands to the index. Keep platform details in the linked reference. |
 | `skills/growth-skills/references/<platform>.md` | Show examples, accepted inputs, result fields, scope and login requirements. |
-| `skills/growth-skills/scripts/main.mjs` | Register `<platform>-<action>` with `app.command`. Keep imports and help offline. |
+| `skills/growth-skills/scripts/main.mjs` | Register one `<platform> <action> [args...]` command per platform with `app.command`. Keep imports and help offline. |
 | `skills/growth-skills/scripts/<platform>.mjs` | Validate inputs, invoke Mearl and return small JSON results. |
 | `test/<platform>.test.mjs` | Exercise the shared entry with a fake Mearl host and fictional data. |
 
@@ -33,8 +33,8 @@ With Mearl connected, register the shared Skill from the repository root and ver
 ```bash
 npx @mearl/setup plugin "$PWD/skills/growth-skills"
 mearl growth --help
-mearl growth v2ex-node create
-mearl growth --payload '{"command":"v2ex-node","input":{"node":"create"}}'
+mearl growth v2ex node create
+mearl growth --payload '{"command":"v2ex","input":{"action":"node","node":"create"}}'
 ```
 
 Local registration points the plugin name at your checkout. Reinstall the published Skill to switch back. Check that both invocation styles return the same fields. Test invalid input, empty results, denied access, rate limits and unexpected responses without generating live errors.

@@ -53,7 +53,7 @@ function redditHost(options = {}) {
   return { ...api, calls };
 }
 
-test('reddit-post parses post ID or URL, deduplicates embedded images and preserves removal state', async () => {
+test('reddit post parses post ID or URL, deduplicates embedded images and preserves removal state', async () => {
   const host = redditHost({
     body: [{
       data: {
@@ -77,7 +77,7 @@ test('reddit-post parses post ID or URL, deduplicates embedded images and preser
       },
     }],
   });
-  const res = await host['reddit-post']({ post: 'https://www.reddit.com/r/mcp/comments/1ynq88k/demo_post/?utm_source=share' });
+  const res = await host.reddit({ action: 'post', post: 'https://www.reddit.com/r/mcp/comments/1ynq88k/demo_post/?utm_source=share' });
   assert.deepEqual(res, {
     id: '1ynq88k',
     subreddit: 'mcp',
@@ -95,21 +95,21 @@ test('reddit-post parses post ID or URL, deduplicates embedded images and preser
   assert.equal(host.calls[0].args.withCookies, true);
 });
 
-test('reddit-post rejects bad input, non-JSON challenge pages and mismatched subreddits', async () => {
+test('reddit post rejects bad input, non-JSON challenge pages and mismatched subreddits', async () => {
   const htmlHost = redditHost({ body: '<!doctype html><html>blocked</html>' });
-  await assert.rejects(htmlHost['reddit-post']({ post: '1ynq88k' }), /non-JSON/);
-  await assert.rejects(htmlHost['reddit-post']({ post: 'not a post' }), /post ID or post URL/);
+  await assert.rejects(htmlHost.reddit({ action: 'post', post: '1ynq88k' }), /non-JSON/);
+  await assert.rejects(htmlHost.reddit({ action: 'post', post: 'not a post' }), /post ID or post URL/);
 
   const mismatch = redditHost({
     body: [{ data: { children: [{ data: { id: '1ynq88k', subreddit: 'other' } }] } }],
   });
   await assert.rejects(
-    mismatch['reddit-post']({ post: 'https://www.reddit.com/r/mcp/comments/1ynq88k/' }),
+    mismatch.reddit({ action: 'post', post: 'https://www.reddit.com/r/mcp/comments/1ynq88k/' }),
     /subreddit/,
   );
 });
 
-test('reddit-submitted lists recent posts and validates username and limit', async () => {
+test('reddit submitted lists recent posts and validates username and limit', async () => {
   const host = redditHost({
     body: {
       data: {
@@ -128,7 +128,7 @@ test('reddit-submitted lists recent posts and validates username and limit', asy
       },
     },
   });
-  const res = await host['reddit-submitted']({ user: 'u/ExampleUser', limit: 3 });
+  const res = await host.reddit({ action: 'submitted', user: 'u/ExampleUser', limit: 3 });
   assert.deepEqual(res, {
     user: 'ExampleUser',
     count: 1,
@@ -143,33 +143,33 @@ test('reddit-submitted lists recent posts and validates username and limit', asy
       removedByCategory: 'moderator',
     }],
   });
-  await assert.rejects(host['reddit-submitted']({ user: 'ExampleUser', limit: 50 }), /between 1 and 25/);
+  await assert.rejects(host.reddit({ action: 'submitted', user: 'ExampleUser', limit: 50 }), /between 1 and 25/);
 });
 
-test('reddit-upload checks account and composer and stages a local image without publishing', async () => {
+test('reddit upload checks account and composer and stages a local image without publishing', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'growth-reddit-'));
   const img = join(dir, 'diagram.jpg');
   await writeFile(img, Buffer.from([0xff, 0xd8, 0xff, 0xd9]));
   try {
     const host = redditHost({ signedIn: 'ExampleUser', mode: 'edit' });
-    const res = await host['reddit-upload']({ tabId: 42, account: 'u/ExampleUser', filePath: img });
+    const res = await host.reddit({ action: 'upload', tabId: 42, account: 'u/ExampleUser', filePath: img });
     assert.deepEqual(res, { tabId: 42, mode: 'edit', status: 'file-selected', published: false });
     assert.deepEqual(host.calls.map(c => c.action), ['send_request', 'page_eval', 'page_eval']);
 
     const wrongUser = redditHost({ signedIn: 'OtherUser' });
     await assert.rejects(
-      wrongUser['reddit-upload']({ tabId: 42, account: 'ExampleUser', filePath: img }),
+      wrongUser.reddit({ action: 'upload', tabId: 42, account: 'ExampleUser', filePath: img }),
       /signed-in Reddit account/,
     );
 
     const noComposer = redditHost({ signedIn: 'ExampleUser', composer: { ok: false, reason: 'rich-text' } });
     await assert.rejects(
-      noComposer['reddit-upload']({ tabId: 42, account: 'ExampleUser', filePath: img }),
+      noComposer.reddit({ action: 'upload', tabId: 42, account: 'ExampleUser', filePath: img }),
       /Rich Text/,
     );
 
     await assert.rejects(
-      host['reddit-upload']({ tabId: 42, account: 'ExampleUser', filePath: '/tmp/clip.mp4' }),
+      host.reddit({ action: 'upload', tabId: 42, account: 'ExampleUser', filePath: '/tmp/clip.mp4' }),
       /JPG, PNG, WEBP or GIF/,
     );
   } finally {
@@ -177,7 +177,7 @@ test('reddit-upload checks account and composer and stages a local image without
   }
 });
 
-test('reddit-subreddit reads rules and flairs and degrades gracefully when flairs are restricted', async () => {
+test('reddit subreddit reads rules and flairs and degrades gracefully when flairs are restricted', async () => {
   const host = redditHost({
     rulesBody: {
       rules: [
@@ -188,7 +188,7 @@ test('reddit-subreddit reads rules and flairs and degrades gracefully when flair
       { id: 'flair-1', text: 'Self Promotion', mod_only: false, text_editable: false },
     ],
   });
-  const res = await host['reddit-subreddit']({ subreddit: 'https://www.reddit.com/r/chrome_extensions/submit' });
+  const res = await host.reddit({ action: 'subreddit', subreddit: 'https://www.reddit.com/r/chrome_extensions/submit' });
   assert.deepEqual(res, {
     subreddit: 'chrome_extensions',
     rules: [
@@ -204,13 +204,13 @@ test('reddit-subreddit reads rules and flairs and degrades gracefully when flair
     flairsStatus: 403,
     flairsBody: { message: 'Forbidden' },
   });
-  const resRestricted = await restricted['reddit-subreddit']({ subreddit: 'r/userscripts' });
+  const resRestricted = await restricted.reddit({ action: 'subreddit', subreddit: 'r/userscripts' });
   assert.deepEqual(resRestricted, { subreddit: 'userscripts', rules: [], flairs: [] });
 
-  await assert.rejects(host['reddit-subreddit']({ subreddit: 'not valid!' }), /valid subreddit/);
+  await assert.rejects(host.reddit({ action: 'subreddit', subreddit: 'not valid!' }), /valid subreddit/);
 });
 
-test('reddit-submit verifies account and modhash and posts via /api/submit', async () => {
+test('reddit submit verifies account and modhash and posts via /api/submit', async () => {
   const host = redditHost({
     signedIn: 'ExampleUser',
     modhash: 'mh_12345',
@@ -225,7 +225,8 @@ test('reddit-submit verifies account and modhash and posts via /api/submit', asy
       },
     },
   });
-  const res = await host['reddit-submit']({
+  const res = await host.reddit({
+    action: 'submit',
     account: 'u/ExampleUser',
     subreddit: 'r/chrome_extensions',
     title: 'Demo MV3 Extension',
@@ -258,29 +259,29 @@ test('reddit-submit verifies account and modhash and posts via /api/submit', asy
     submitBody: { json: { errors: [['FLAIR_REQUIRED', 'Your post must contain post flair', 'flair_id']] } },
   });
   await assert.rejects(
-    apiErr['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
+    apiErr.reddit({ action: 'submit', account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
     /FLAIR_REQUIRED/,
   );
 
   const wrongUser = redditHost({ signedIn: 'OtherUser' });
   await assert.rejects(
-    wrongUser['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
+    wrongUser.reddit({ action: 'submit', account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
     /signed-in Reddit account/,
   );
 
   const noModhash = redditHost({ signedIn: 'ExampleUser', modhash: '' });
   await assert.rejects(
-    noModhash['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
+    noModhash.reddit({ action: 'submit', account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo' }),
     /modhash/,
   );
 
   await assert.rejects(
-    host['reddit-submit']({ account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo', text: 'a', url: 'https://example.com' }),
+    host.reddit({ action: 'submit', account: 'ExampleUser', subreddit: 'chrome_extensions', title: 'Demo', text: 'a', url: 'https://example.com' }),
     /not both/,
   );
 });
 
-test('reddit-comment parses parent ID or URL, verifies account and replies via /api/comment', async () => {
+test('reddit comment parses parent ID or URL, verifies account and replies via /api/comment', async () => {
   const host = redditHost({
     signedIn: 'ExampleUser',
     modhash: 'mh_reply_1',
@@ -299,7 +300,8 @@ test('reddit-comment parses parent ID or URL, verifies account and replies via /
       },
     },
   });
-  const res = await host['reddit-comment']({
+  const res = await host.reddit({
+    action: 'comment',
     account: 'ExampleUser',
     parent: 'https://www.reddit.com/r/userscripts/comments/1ynq8zv/comment/19ud3jvkut6bo/?screen_view_count=2',
     text: 'Thanks for flagging!',
@@ -326,12 +328,12 @@ test('reddit-comment parses parent ID or URL, verifies account and replies via /
     commentBody: { json: { errors: [['RATELIMIT', 'Take a break for 5 minutes', 'ratelimit']] } },
   });
   await assert.rejects(
-    apiErr['reddit-comment']({ account: 'ExampleUser', parent: 't1_19ud3jvkut6bo', text: 'hi' }),
+    apiErr.reddit({ action: 'comment', account: 'ExampleUser', parent: 't1_19ud3jvkut6bo', text: 'hi' }),
     /RATELIMIT/,
   );
 
   await assert.rejects(
-    host['reddit-comment']({ account: 'ExampleUser', parent: 'invalid', text: 'hi' }),
+    host.reddit({ action: 'comment', account: 'ExampleUser', parent: 'invalid', text: 'hi' }),
     /valid Reddit parent/,
   );
 });

@@ -12,49 +12,112 @@ import * as zhihu from './zhihu.mjs';
 export const name = 'growth';
 export const description = 'Promote products and measure campaign results across platforms';
 
+function dispatch(command, actions, input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new Error(`Expected an input object for ${command}.`);
+  }
+  const { action, args, ...rest } = input;
+  const spec = typeof action === 'string' && Object.hasOwn(actions, action) ? actions[action] : null;
+  if (!spec) {
+    const allowed = Object.keys(actions).join(', ');
+    throw new Error(`Unknown ${command} action${action ? ': ' + action : ''}. Expected one of: ${allowed}.`);
+  }
+  const params = spec.params ?? [];
+  if (args !== undefined) {
+    if (!Array.isArray(args)) {
+      throw new Error(`Expected args to be an array for ${command} ${action}.`);
+    }
+    if (args.length > params.length) {
+      throw new Error(`Too many positional arguments for ${command} ${action}.`);
+    }
+    for (let i = 0; i < args.length; i += 1) {
+      const key = params[i];
+      if (Object.hasOwn(rest, key)) {
+        throw new Error(`Duplicate argument: ${key}`);
+      }
+      rest[key] = args[i];
+    }
+  }
+  return spec.run(rest);
+}
+
+export const commandActions = {
+  campaign: ['link', 'delta', 'report'],
+  v2ex: ['topic', 'node'],
+  'linux-do': ['topic', 'feed'],
+  juejin: ['hot', 'articles', 'options', 'account', 'preview', 'draft', 'review', 'publish'],
+  bilibili: ['video', 'upload'],
+  zhihu: ['answer', 'comment', 'review', 'publish', 'article'],
+  xiaohongshu: ['explore', 'profile', 'upload', 'status'],
+  twitter: ['compose', 'stats', 'embed', 'upload'],
+  reddit: ['post', 'submitted', 'subreddit', 'submit', 'comment', 'upload'],
+};
+
 export default function register(app) {
-  app.command('campaign-link <url> <source> <campaign> [medium] [content]', campaign.link, 'Build a tagged promotion link locally');
-  app.command('campaign-delta', campaign.delta, 'Compare two snapshots of one post locally (JSON input)');
-  app.command('campaign-report', campaign.report, 'Compare visits and conversions by channel locally (JSON input)');
+  const add = (command, actions, help) => {
+    app.command(`${command} <action> [args...]`, input => dispatch(command, actions, input), help);
+  };
 
-  app.command('v2ex-topic <topic>', input => v2ex.readTopic(app, input), 'Read a topic by ID or URL');
-  app.command('v2ex-node <node>', input => v2ex.readNode(app, input), 'List topics in a V2EX node');
+  add('campaign', {
+    link: { params: ['url', 'source', 'campaign', 'medium', 'content'], run: campaign.link },
+    delta: { run: campaign.delta },
+    report: { run: campaign.report },
+  }, 'Local campaign utilities: link <url> <source> <campaign> [medium] [content], delta (JSON), report (JSON)');
 
-  app.command('linux-do-topic <topic>', input => linuxDo.topic(app, input), 'Read topic totals by ID or URL');
-  app.command('linux-do-feed [view]', input => linuxDo.feed(app, input), 'Read latest (default) or hot topics');
+  add('v2ex', {
+    topic: { params: ['topic'], run: input => v2ex.readTopic(app, input) },
+    node: { params: ['node'], run: input => v2ex.readNode(app, input) },
+  }, 'V2EX reads: topic <topic>, node <node>');
 
-  app.command('juejin-hot [category]', input => juejin.hot(app, input), 'Read the overall or category hot list');
-  app.command('juejin-articles <user> [cursor]', input => juejin.articles(app, input), 'List articles by author ID or URL');
-  app.command('juejin-options <keyword>', input => editor.options(app, input), 'Find article categories and matching tags');
-  app.command('juejin-account', input => editor.account(app, input), 'Check the signed-in author before writing');
-  app.command('juejin-preview', editor.preview, 'Validate a Markdown draft locally (JSON input)');
-  app.command('juejin-draft', input => editor.create(app, input), 'Experimental write: create one private draft (JSON input)');
-  app.command('juejin-review <account> <draftId>', input => editor.review(app, input), 'Read the draft and its current revision');
-  app.command('juejin-publish <account> <draftId> <revision>', input => editor.publish(app, input), 'Experimental public write: submit one reviewed draft for publication');
+  add('linux-do', {
+    topic: { params: ['topic'], run: input => linuxDo.topic(app, input) },
+    feed: { params: ['view'], run: input => linuxDo.feed(app, input) },
+  }, 'LINUX DO reads: topic <topic>, feed [view]');
 
-  app.command('bilibili-video <video>', input => bilibili.video(app, input), 'Read video stats by BV ID or URL');
-  app.command('bilibili-upload', input => bilibili.upload(app, input), 'Private upload: select one MP4 in the checked editor, without publishing (JSON input)');
+  add('juejin', {
+    hot: { params: ['category'], run: input => juejin.hot(app, input) },
+    articles: { params: ['user', 'cursor'], run: input => juejin.articles(app, input) },
+    options: { params: ['keyword'], run: input => editor.options(app, input) },
+    account: { run: input => editor.account(app, input) },
+    preview: { run: editor.preview },
+    draft: { run: input => editor.create(app, input) },
+    review: { params: ['account', 'draftId'], run: input => editor.review(app, input) },
+    publish: { params: ['account', 'draftId', 'revision'], run: input => editor.publish(app, input) },
+  }, 'Juejin: hot [category], articles <user> [cursor], options <keyword>, account (auth read), preview (local JSON), draft (experimental private write JSON), review <account> <draftId> (auth read), publish <account> <draftId> <revision> (experimental public write)');
 
-  app.command('zhihu-answer <tabId>', input => zhihu.answer(app, input), 'Inspect the open Zhihu answer, counters and current account');
-  app.command('zhihu-comment', input => zhihu.comment(app, input), 'Public write: post one reviewed comment on the inspected Zhihu answer (JSON input)');
-  app.command('zhihu-review <tabId>', input => zhihu.review(app, input), 'Inspect a saved Zhihu article draft and its publication settings');
-  app.command('zhihu-publish', input => zhihu.publish(app, input), 'Public write: submit one reviewed Zhihu draft in its current editor (JSON input)');
-  app.command('zhihu-article <tabId>', input => zhihu.article(app, input), 'Check the open article after publication without posting again');
+  add('bilibili', {
+    video: { params: ['video'], run: input => bilibili.video(app, input) },
+    upload: { run: input => bilibili.upload(app, input) },
+  }, 'Bilibili: video <video>, upload (private upload JSON)');
 
-  app.command('xiaohongshu-explore', input => xiaohongshu.explore(app, input), 'Read public discovery notes');
-  app.command('xiaohongshu-upload', input => xiaohongshu.upload(app, input), 'Private upload: select one MP4 in the checked editor, without publishing (JSON input)');
-  app.command('xiaohongshu-profile <profile>', input => xiaohongshu.profile(app, input), 'Read a profile using the browser session');
-  app.command('xiaohongshu-status', input => xiaohongshu.status(app, input), 'Read the review status of one visible note in the creator dashboard (JSON input)');
+  add('zhihu', {
+    answer: { params: ['tabId'], run: input => zhihu.answer(app, input) },
+    comment: { run: input => zhihu.comment(app, input) },
+    review: { params: ['tabId'], run: input => zhihu.review(app, input) },
+    publish: { run: input => zhihu.publish(app, input) },
+    article: { params: ['tabId'], run: input => zhihu.article(app, input) },
+  }, 'Zhihu: answer <tabId> (auth read), comment (public write JSON), review <tabId> (auth read), publish (public write JSON), article <tabId> (auth read)');
 
-  app.command('twitter-compose <text> [url]', twitter.compose, 'Build an X composer link locally without posting');
-  app.command('twitter-upload', input => twitter.upload(app, input), 'Private upload: select one MP4 or 1-4 images in the checked editor, without publishing (JSON input)');
-  app.command('twitter-stats <post>', input => twitter.stats(app, input), 'Read public X counters by post ID or URL');
-  app.command('twitter-embed <post>', input => twitter.embed(app, input), 'Verify an X embed and resolve the author link');
+  add('xiaohongshu', {
+    explore: { run: input => xiaohongshu.explore(app, input) },
+    profile: { params: ['profile'], run: input => xiaohongshu.profile(app, input) },
+    upload: { run: input => xiaohongshu.upload(app, input) },
+    status: { run: input => xiaohongshu.status(app, input) },
+  }, 'Xiaohongshu: explore, profile <profile> (auth read), upload (private upload JSON), status (auth read JSON)');
 
-  app.command('reddit-post <post>', input => reddit.post(app, input), 'Read a Reddit post, counters, image count and removal state by ID or URL');
-  app.command('reddit-submitted <user> [limit]', input => reddit.submitted(app, input), 'List recent Reddit submissions for a user');
-  app.command('reddit-subreddit <subreddit>', input => reddit.subreddit(app, input), 'Read subreddit rules and available post flairs before posting');
-  app.command('reddit-submit', input => reddit.submit(app, input), 'Public write: submit one reviewed self or link post to a subreddit via Reddit API (JSON input)');
-  app.command('reddit-comment', input => reddit.comment(app, input), 'Public write: reply to a Reddit post or comment via Reddit API (JSON input)');
-  app.command('reddit-upload', input => reddit.upload(app, input), 'Private upload: select one image in the checked Reddit composer or edit form, without publishing (JSON input)');
+  add('twitter', {
+    compose: { params: ['text', 'url'], run: twitter.compose },
+    stats: { params: ['post'], run: input => twitter.stats(app, input) },
+    embed: { params: ['post'], run: input => twitter.embed(app, input) },
+    upload: { run: input => twitter.upload(app, input) },
+  }, 'X / Twitter: compose <text> [url] (local preview), stats <post>, embed <post>, upload (private upload JSON)');
+
+  add('reddit', {
+    post: { params: ['post'], run: input => reddit.post(app, input) },
+    submitted: { params: ['user', 'limit'], run: input => reddit.submitted(app, input) },
+    subreddit: { params: ['subreddit'], run: input => reddit.subreddit(app, input) },
+    submit: { run: input => reddit.submit(app, input) },
+    comment: { run: input => reddit.comment(app, input) },
+    upload: { run: input => reddit.upload(app, input) },
+  }, 'Reddit: post <post>, submitted <user> [limit], subreddit <subreddit>, submit (public write JSON), comment (public write JSON), upload (private upload JSON)');
 }

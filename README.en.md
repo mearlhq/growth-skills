@@ -51,30 +51,30 @@ Ask **Claude Code, Codex, Antigravity, WorkBuddy**, or any Mearl-connected agent
 
 ## Platforms
 
-| Platform | Subcommands | Use for |
-| --- | --- | --- |
-| [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | Topic reply counts and recent topics in a node |
-| [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | Topic views, likes and post totals, latest and hot feeds |
-| [Juejin](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` · `juejin-options` · `juejin-account` · `juejin-preview` · `juejin-review` | Rankings, article metrics, categories, tags, account checks and draft review |
-| [Bilibili](skills/growth-skills/references/bilibili.md) | `bilibili-video` · `bilibili-upload` | Attach a video in the creator editor and read public video metrics |
-| [Zhihu](skills/growth-skills/references/zhihu.md) | `zhihu-answer` · `zhihu-comment` · `zhihu-review` · `zhihu-publish` · `zhihu-article` | Inspect answers, articles and saved drafts; with explicit authorization, post a comment or publish a reviewed draft |
-| [Xiaohongshu](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` · `xiaohongshu-upload` · `xiaohongshu-status` | Attach a video, check creator review status and read discovery and profile metrics |
-| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` · `twitter-upload` | Prepare copy, attach video or 1–4 images in the composer and check counters and embed availability |
-| [Reddit](skills/growth-skills/references/reddit.md) | `reddit-post` · `reddit-submitted` · `reddit-subreddit` · `reddit-submit` · `reddit-comment` · `reddit-upload` | Inspect posts, subreddit rules/flairs and recent submissions; submit an approved post or reply via API, or attach an image in the composer or edit form |
+| Platform | Command | Actions | Use for |
+| --- | --- | --- | --- |
+| [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex` | `topic` · `node` | Topic reply counts and recent topics in a node |
+| [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do` | `topic` · `feed` | Topic views, likes and post totals, latest and hot feeds |
+| [Juejin](skills/growth-skills/references/juejin.md) | `juejin` | `hot` · `articles` · `options` · `account` · `preview` · `review` | Rankings, article metrics, categories, tags, account checks and draft review |
+| [Bilibili](skills/growth-skills/references/bilibili.md) | `bilibili` | `video` · `upload` | Attach a video in the creator editor and read public video metrics |
+| [Zhihu](skills/growth-skills/references/zhihu.md) | `zhihu` | `answer` · `comment` · `review` · `publish` · `article` | Inspect answers, articles and saved drafts; with explicit authorization, post a comment or publish a reviewed draft |
+| [Xiaohongshu](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu` | `explore` · `profile` · `upload` · `status` | Attach a video, check creator review status and read discovery and profile metrics |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter` | `compose` · `stats` · `embed` · `upload` | Prepare copy, attach video or 1–4 images in the composer and check counters and embed availability |
+| [Reddit](skills/growth-skills/references/reddit.md) | `reddit` | `post` · `submitted` · `subreddit` · `submit` · `comment` · `upload` | Inspect posts, subreddit rules/flairs and recent submissions; submit an approved post or reply via API, or attach an image in the composer or edit form |
 
 ## Reference
 
 <details>
 <summary>Campaign links, engagement deltas & conversion report examples</summary>
 
-1. **Prepare the campaign**: Use `campaign-link` to generate distinct UTM links per channel.
-2. **Track engagement**: Capture the same post at two points in time and run `campaign-delta`.
-3. **Measure conversions**: Pass visits and converted visits per channel to `campaign-report` (platform likes never count as conversions).
+1. **Prepare the campaign**: Use `campaign link` to generate distinct UTM links per channel.
+2. **Track engagement**: Capture the same post at two points in time and run `campaign delta`.
+3. **Measure conversions**: Pass visits and converted visits per channel to `campaign report` (platform likes never count as conversions).
 
 ```bash
 mearl growth --help
-mearl growth campaign-link https://example.org/try juejin spring-launch community tutorial
-mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
+mearl growth campaign link https://example.org/try juejin spring-launch community tutorial
+mearl growth --payload '{"command":"campaign","input":{"action":"report","campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
 ```
 
 See the [campaign guide](skills/growth-skills/references/campaign.md).
@@ -85,7 +85,7 @@ See the [campaign guide](skills/growth-skills/references/campaign.md).
 <summary>Upload notes & platform caveats</summary>
 
 - **Video uploads**: Requires Mearl extension ≥ 3.7.4. Relays one local MP4 to the verified account's editor without requiring file URL access; confirm the upload, copy, cover, and disclosure before submitting.
-- **Experimental Juejin writes**: `juejin-draft` and `juejin-publish` have only been tested with local simulations; use `juejin-preview` for local previews (see the [Juejin workflow](skills/growth-skills/references/juejin.md)).
+- **Experimental Juejin writes**: `juejin draft` and `juejin publish` have only been tested with local simulations; use `juejin preview` for local previews (see the [Juejin workflow](skills/growth-skills/references/juejin.md)).
 - **Embedded page data**: Juejin author operations and Xiaohongshu profile lookups reuse your browser session; X post counters and Xiaohongshu metrics rely on embedded page data and may break if page markup changes.
 
 </details>

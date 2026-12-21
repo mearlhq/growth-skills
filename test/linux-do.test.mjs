@@ -10,7 +10,7 @@ const topic = {
 test('topic distinguishes topic ID from post position and keeps the post total', async () => {
   for (const value of [42, '42', 'https://linux.do/t/42/9', 'https://linux.do/t/topic/42/9?u=demo']) {
     const api = plugin(topic);
-    const row = await api['linux-do-topic']({ topic: value });
+    const row = await api['linux-do']({ action: 'topic', topic: value });
     assert.equal(api.calls[0].url, 'https://linux.do/t/42.json');
     assert.deepEqual(row, {
       id: 42, title: 'Example', createdAt: topic.created_at, url: 'https://linux.do/t/42',
@@ -21,18 +21,18 @@ test('topic distinguishes topic ID from post position and keeps the post total',
 
 test('feed respects view selection, API ordering and empty batches', async () => {
   const api = plugin({ topic_list: { topics: [topic, { ...topic, id: 17 }] } });
-  assert.deepEqual((await api['linux-do-feed']({ view: 'hot' })).items.map(t => t.id), [42, 17]);
+  assert.deepEqual((await api['linux-do']({ action: 'feed', view: 'hot' })).items.map(t => t.id), [42, 17]);
   assert.equal(api.calls[0].url, 'https://linux.do/hot.json');
-  assert.deepEqual(await plugin({ topic_list: { topics: [] } })['linux-do-feed']({}), { view: 'latest', items: [] });
+  assert.deepEqual(await plugin({ topic_list: { topics: [] } })['linux-do']({ action: 'feed' }), { view: 'latest', items: [] });
 });
 
 test('hidden, unrelated and failed topics do not become empty results', async () => {
   const api = plugin(topic);
-  await assert.rejects(api['linux-do-feed']({ view: '../private' }), /latest or hot/);
-  await assert.rejects(api['linux-do-topic']({ topic: 'https://linux.do.example/t/42' }), /topic ID/);
+  await assert.rejects(api['linux-do']({ action: 'feed', view: '../private' }), /latest or hot/);
+  await assert.rejects(api['linux-do']({ action: 'topic', topic: 'https://linux.do.example/t/42' }), /topic ID/);
   assert.equal(api.calls.length, 0);
-  await assert.rejects(api['linux-do-topic']({ topic: 7 }), /different/);
-  await assert.rejects(plugin({ ...topic, visible: false })['linux-do-topic']({ topic: 42 }), /hidden/);
-  await assert.rejects(plugin('<html>', 429)['linux-do-feed']({}), /rate limit/);
-  await assert.rejects(plugin({ errors: ['private'] })['linux-do-feed']({}), /unavailable/);
+  await assert.rejects(api['linux-do']({ action: 'topic', topic: 7 }), /different/);
+  await assert.rejects(plugin({ ...topic, visible: false })['linux-do']({ action: 'topic', topic: 42 }), /hidden/);
+  await assert.rejects(plugin('<html>', 429)['linux-do']({ action: 'feed' }), /rate limit/);
+  await assert.rejects(plugin({ errors: ['private'] })['linux-do']({ action: 'feed' }), /unavailable/);
 });

@@ -44,7 +44,7 @@ function fixture(overrides = {}) {
     },
   });
   return {
-    run: (name, input) => commands['juejin-' + name](input),
+    run: (name, input) => commands.juejin({ action: name, ...input }),
     writes: () => requests.filter(row => ['article_draft/create', 'article/publish'].includes(row.path)),
     edit(changes) { draft = { ...draft, ...changes }; },
     requests,

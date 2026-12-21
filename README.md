@@ -51,30 +51,30 @@ npx @mearl/setup plugin install mearlhq/growth-skills --yes
 
 ## 平台能力
 
-| 平台 | 子命令 | 用途 |
-| --- | --- | --- |
-| [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex-topic` · `v2ex-node` | 单帖回复数、节点近期主题 |
-| [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do-topic` · `linux-do-feed` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
-| [掘金](skills/growth-skills/references/juejin.md) | `juejin-hot` · `juejin-articles` · `juejin-options` · `juejin-account` · `juejin-preview` · `juejin-review` | 热榜、作者文章表现、分类标签、账号核对、草稿预览和回读 |
-| [B 站](skills/growth-skills/references/bilibili.md) | `bilibili-video` · `bilibili-upload` | 将视频传入投稿页，查询公开稿件表现 |
-| [知乎](skills/growth-skills/references/zhihu.md) | `zhihu-answer` · `zhihu-comment` · `zhihu-review` · `zhihu-publish` · `zhihu-article` | 查看回答和文章数据、核对草稿，明确授权后发表评论或发布已审阅的文章 |
-| [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu-explore` · `xiaohongshu-profile` · `xiaohongshu-upload` · `xiaohongshu-status` | 将视频传入发布页，核对笔记审核状态，查看发现页和主页数据 |
-| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter-compose` · `twitter-stats` · `twitter-embed` · `twitter-upload` | 预填文案，将视频或 1–4 张图片传入发帖页，查询互动和嵌入状态 |
-| [Reddit](skills/growth-skills/references/reddit.md) | `reddit-post` · `reddit-submitted` · `reddit-subreddit` · `reddit-submit` · `reddit-comment` · `reddit-upload` | 查询帖子数据与风控状态、版规与 Flair、近期发帖记录，明确授权后通过接口发帖或回复，或向发帖/编辑页传入图片 |
+| 平台 | 命令 | 操作（`<action>`） | 用途 |
+| --- | --- | --- | --- |
+| [V2EX](skills/growth-skills/references/v2ex.md) | `v2ex` | `topic` · `node` | 单帖回复数、节点近期主题 |
+| [LINUX DO](skills/growth-skills/references/linux-do.md) | `linux-do` | `topic` · `feed` | 主题浏览量、点赞数、帖子总数，最新和热门主题 |
+| [掘金](skills/growth-skills/references/juejin.md) | `juejin` | `hot` · `articles` · `options` · `account` · `preview` · `review` | 热榜、作者文章表现、分类标签、账号核对、草稿预览和回读 |
+| [B 站](skills/growth-skills/references/bilibili.md) | `bilibili` | `video` · `upload` | 将视频传入投稿页，查询公开稿件表现 |
+| [知乎](skills/growth-skills/references/zhihu.md) | `zhihu` | `answer` · `comment` · `review` · `publish` · `article` | 查看回答和文章数据、核对草稿，明确授权后发表评论或发布已审阅的文章 |
+| [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu` | `explore` · `profile` · `upload` · `status` | 将视频传入发布页，核对笔记审核状态，查看发现页和主页数据 |
+| [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter` | `compose` · `stats` · `embed` · `upload` | 预填文案，将视频或 1–4 张图片传入发帖页，查询互动和嵌入状态 |
+| [Reddit](skills/growth-skills/references/reddit.md) | `reddit` | `post` · `submitted` · `subreddit` · `submit` · `comment` · `upload` | 查询帖子数据与风控状态、版规与 Flair、近期发帖记录，明确授权后通过接口发帖或回复，或向发帖/编辑页传入图片 |
 
 ## 进阶说明
 
 <details>
 <summary>推广链接、互动增量与转化复盘示例</summary>
 
-1. **准备推广**：用 `campaign-link` 为每个渠道生成带 UTM 参数的链接。
-2. **跟踪反馈**：保存同一篇内容在两个时间点的统计，用 `campaign-delta` 查看新增浏览、评论等指标变化。
-3. **分析转化**：将同一时间段内各渠道的访问次数和转化次数交给 `campaign-report`（不会把点赞算成转化）。
+1. **准备推广**：用 `campaign link` 为每个渠道生成带 UTM 参数的链接。
+2. **跟踪反馈**：保存同一篇内容在两个时间点的统计，用 `campaign delta` 查看新增浏览、评论等指标变化。
+3. **分析转化**：将同一时间段内各渠道的访问次数和转化次数交给 `campaign report`（不会把点赞算成转化）。
 
 ```bash
 mearl growth --help
-mearl growth campaign-link https://example.org/try juejin spring-launch community tutorial
-mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
+mearl growth campaign link https://example.org/try juejin spring-launch community tutorial
+mearl growth --payload '{"command":"campaign","input":{"action":"report","campaign":"spring-launch","channels":[{"source":"juejin","visits":250,"conversions":10},{"source":"twitter","visits":100,"conversions":7}]}}'
 ```
 
 详见[推广与分析指南](skills/growth-skills/references/campaign.md)。
@@ -85,7 +85,7 @@ mearl growth --payload '{"command":"campaign-report","input":{"campaign":"spring
 <summary>上传说明与平台限制</summary>
 
 - **视频上传**：需要 Mearl 扩展 ≥ 3.7.4，可将本机单个 MP4 文件中转到已核对账号的编辑页，无需开启「允许访问文件网址」；请确认上传完成、文案、封面和声明后再单独发布。
-- **掘金写入处于实验阶段**：`juejin-draft` 与 `juejin-publish` 仅做过本地模拟测试，尚未实际写入验证，仅预览时请使用 `juejin-preview`（详见[掘金流程](skills/growth-skills/references/juejin.md)）。
+- **掘金写入处于实验阶段**：`juejin draft` 与 `juejin publish` 仅做过本地模拟测试，尚未实际写入验证，仅预览时请使用 `juejin preview`（详见[掘金流程](skills/growth-skills/references/juejin.md)）。
 - **页面结构依赖**：掘金账号操作和小红书主页查询复用浏览器登录态；X 帖子统计和小红书数据来自网页内嵌数据，页面结构变化可能影响读取。
 
 </details>

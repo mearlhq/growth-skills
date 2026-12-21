@@ -9,7 +9,7 @@ const data = { bvid, title: 'Demo', pubdate: 1704067200, stat: {
 
 test('video maps counters and strips all URL parameters', async () => {
   const api = plugin({ code: 0, data });
-  const result = await api['bilibili-video']({ video: 'https://www.bilibili.com/video/' + bvid + '/?p=2' });
+  const result = await api.bilibili({ action: 'video', video: 'https://www.bilibili.com/video/' + bvid + '/?p=2' });
   assert.deepEqual(api.calls, [{
     url: 'https://api.bilibili.com/x/web-interface/view', method: 'GET',
     withCookies: false, responseType: 'auto', params: { bvid },
@@ -22,10 +22,10 @@ test('video maps counters and strips all URL parameters', async () => {
 
 test('video handles missing stats and rejects bad input, challenges and mismatches', async () => {
   const partial = plugin({ code: 0, data: { ...data, stat: { view: '--', like: 0 } } });
-  await assert.rejects(partial['bilibili-video']({ video: 'https://other.example/video/' + bvid }), /BV ID/);
+  await assert.rejects(partial.bilibili({ action: 'video', video: 'https://other.example/video/' + bvid }), /BV ID/);
   assert.equal(partial.calls.length, 0);
-  assert.equal((await partial['bilibili-video']({ video: bvid })).views, null);
-  const read = body => plugin(body)['bilibili-video']({ video: bvid });
+  assert.equal((await partial.bilibili({ action: 'video', video: bvid })).views, null);
+  const read = body => plugin(body).bilibili({ action: 'video', video: bvid });
   await assert.rejects(read({ code: -352 }), /verification/);
   await assert.rejects(read({ code: 0, data: { ...data, bvid: 'other' } }), /mismatched/);
   await assert.rejects(read({ code: 0, data: { ...data, stat: {} } }), /metrics/);
