@@ -27,7 +27,7 @@
 [Growth Skills](skills/growth-skills/SKILL.md) 是一个基于 [Mearl](https://github.com/mearlhq/mearl) 的 AI Agent Skill：
 
 - **从内容到复盘一条链路**：按渠道准备文案并生成带 UTM 参数的来源链接，跟踪发布后的互动变化，再结合站点数据核算各渠道转化率。
-- **8 个主流社区平台辅助**：复用当前浏览器登录态完成媒体上传、草稿预览、指标回读与风控核对，确认后再由你决定发布。
+- **9 个主流社区平台辅助**：复用当前浏览器登录态完成媒体上传、草稿预览、指标回读与风控核对，确认后再由你决定发布。
 - **一次安装即可在 Agent 中自然调用**：无需记忆各平台命令参数，直接说明要推的产品与目标渠道即可。
 
 ## 快速开始
@@ -61,6 +61,7 @@ npx @mearl/setup plugin install mearlhq/growth-skills --yes
 | [小红书](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu` | `explore` · `profile` · `upload` · `status` | 将视频传入发布页，核对笔记审核状态，查看发现页和主页数据 |
 | [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter` | `compose` · `stats` · `embed` · `upload` | 预填文案，将视频或 1–4 张图片传入发帖页，查询互动和嵌入状态 |
 | [Reddit](skills/growth-skills/references/reddit.md) | `reddit` | `post` · `submitted` · `subreddit` · `submit` · `comment` · `upload` | 查询帖子数据与风控状态、版规与 Flair、近期发帖记录，明确授权后通过接口发帖或回复，或向发帖/编辑页传入图片 |
+| [什么值得买](skills/growth-skills/references/smzdm.md) | `smzdm` | `account` · `topics` · `review` · `upload` · `save` · `publish` | 核对账号、搜索话题、转存插图、保存与回读长文草稿，明确授权后提交投稿 |
 
 ## 进阶说明
 

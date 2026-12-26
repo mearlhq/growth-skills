@@ -27,7 +27,7 @@
 [Growth Skills](skills/growth-skills/SKILL.md) is an AI agent Skill built on [Mearl](https://github.com/mearlhq/mearl):
 
 - **End-to-end campaign workflow**: Tailor copy per audience, generate UTM tracking links, track engagement deltas over time, and compare channel conversion rates using your site analytics.
-- **8 community platforms**: Reuse your browser session to upload media, preview drafts, check counters, and inspect moderation state — always leaving final publication to you.
+- **9 community platforms**: Reuse your browser session to upload media, preview drafts, check counters, and inspect moderation state — always leaving final publication to you.
 - **Agent-first**: Install once and describe your campaign in natural language instead of memorizing per-platform subcommands.
 
 ## Quick start
@@ -61,6 +61,7 @@ Ask **Claude Code, Codex, Antigravity, WorkBuddy**, or any Mearl-connected agent
 | [Xiaohongshu](skills/growth-skills/references/xiaohongshu.md) | `xiaohongshu` | `explore` · `profile` · `upload` · `status` | Attach a video, check creator review status and read discovery and profile metrics |
 | [X / Twitter](skills/growth-skills/references/twitter.md) | `twitter` | `compose` · `stats` · `embed` · `upload` | Prepare copy, attach video or 1–4 images in the composer and check counters and embed availability |
 | [Reddit](skills/growth-skills/references/reddit.md) | `reddit` | `post` · `submitted` · `subreddit` · `submit` · `comment` · `upload` | Inspect posts, subreddit rules/flairs and recent submissions; submit an approved post or reply via API, or attach an image in the composer or edit form |
+| [SMZDM](skills/growth-skills/references/smzdm.md) | `smzdm` | `account` · `topics` · `review` · `upload` · `save` · `publish` | Check account, search topics, upload images, save and review long-article drafts, and submit an approved draft |
 
 ## Reference
 

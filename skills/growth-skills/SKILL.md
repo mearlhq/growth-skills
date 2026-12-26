@@ -1,6 +1,6 @@
 ---
 name: growth-skills
-description: Promote products and analyze campaign results with Mearl. Plan channel-specific launches, prepare content and tagged links, compare engagement and conversion data across V2EX, LINUX DO, Juejin, Zhihu, Bilibili, Xiaohongshu, X and Reddit. 适用于产品推广、渠道选题和文案、知乎回答数据与评论、掘金草稿与发布、UTM 链接、B 站视频和小红书笔记数据、X 推文与社区反馈、Reddit 帖子检查与插图上传、推广增量和转化分析。掘金写入为实验功能。
+description: Promote products and analyze campaign results with Mearl. Plan channel-specific launches, prepare content and tagged links, compare engagement and conversion data across V2EX, LINUX DO, Juejin, Zhihu, Bilibili, Xiaohongshu, X, Reddit and SMZDM. 适用于产品推广、渠道选题和文案、知乎回答数据与评论、掘金草稿与发布、什么值得买草稿与投稿、UTM 链接、B 站视频和小红书笔记数据、X 推文与社区反馈、Reddit 帖子检查与插图上传、推广增量和转化分析。掘金写入为实验功能。
 ---
 
 # Growth Skills
@@ -21,6 +21,7 @@ Use `mearl growth` for platform reads, drafts, media uploads and optional campai
 | [小红书 / Xiaohongshu](references/xiaohongshu.md) | `xiaohongshu` | `explore`, `profile`, `upload`, `status` | Attach a video, check creator review status and read discovery and profile metrics |
 | [X / Twitter](references/twitter.md) | `twitter` | `compose`, `stats`, `embed`, `upload` | Prepare copy, attach video or 1–4 images in the composer and check counters and embed availability |
 | [Reddit](references/reddit.md) | `reddit` | `post`, `submitted`, `subreddit`, `submit`, `comment`, `upload` | Inspect posts, subreddit rules/flairs and recent submissions; submit an approved post or reply via API, or attach an image in the composer/edit form |
+| [什么值得买 / SMZDM](references/smzdm.md) | `smzdm` | `account`, `topics`, `review`, `upload`, `save`, `publish` | Check account, search topics, upload images, save and review long-article drafts, and submit an approved draft |
 
 Use Mearl extension 3.7.4 or later for video uploads. Mearl relays one local MP4 to the verified account’s editor without requiring file URL access. Confirm the upload, copy, cover and disclosure before a separate authorized submission.
 

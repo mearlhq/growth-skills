@@ -4,6 +4,7 @@ import * as juejin from './juejin.mjs';
 import * as editor from './juejin-editor.mjs';
 import * as linuxDo from './linux-do.mjs';
 import * as reddit from './reddit.mjs';
+import * as smzdm from './smzdm.mjs';
 import * as twitter from './twitter.mjs';
 import * as v2ex from './v2ex.mjs';
 import * as xiaohongshu from './xiaohongshu.mjs';
@@ -51,6 +52,7 @@ export const commandOperations = {
   xiaohongshu: ['explore', 'profile', 'upload', 'status'],
   twitter: ['compose', 'stats', 'embed', 'upload'],
   reddit: ['post', 'submitted', 'subreddit', 'submit', 'comment', 'upload'],
+  smzdm: ['account', 'topics', 'review', 'upload', 'save', 'publish'],
 };
 
 export default function register(app) {
@@ -120,4 +122,13 @@ export default function register(app) {
     comment: { run: input => reddit.comment(app, input) },
     upload: { run: input => reddit.upload(app, input) },
   }, 'Reddit: post <post>, submitted <user> [limit], subreddit <subreddit>, submit (public write JSON), comment (public write JSON), upload (private upload JSON)');
+
+  add('smzdm', {
+    account: { run: input => smzdm.account(app, input) },
+    topics: { params: ['keyword', 'articleId'], run: input => smzdm.topics(app, input) },
+    review: { params: ['articleId'], run: input => smzdm.review(app, input) },
+    upload: { run: input => smzdm.upload(app, input) },
+    save: { run: input => smzdm.save(app, input) },
+    publish: { run: input => smzdm.publish(app, input) },
+  }, 'SMZDM: account (auth read), topics <keyword> [articleId] (auth read), review <articleId> (auth read), upload (private write JSON), save (private write JSON), publish (public write JSON)');
 }
